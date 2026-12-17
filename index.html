@@ -205,8 +205,7 @@
         <span class="sr-only">/goal - don't stop until you've escaped</span>
         <span aria-hidden="true"><span class="cmd" id="cmd"></span><span id="rest"></span><span class="cursor"></span></span>
       </p>
-      <!-- TODO: swap in the real Tally form link (TALLY_URL below) -->
-      <a class="apply" id="apply" href="#" tabindex="-1">Apply &rarr;</a>
+      <a class="apply" id="apply" href="apply.html" tabindex="-1">Apply &rarr;</a>
     </div>
   </main>
 
@@ -221,19 +220,14 @@
   </footer>
 
   <script>
-    const TALLY_URL = ""; // paste the Tally form link here
-
     const DELAY_MS = 1000; // dark for this long before the bulb comes on
     const root = document.documentElement;
     const reveal = document.getElementById("reveal");
     const apply = document.getElementById("apply");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (TALLY_URL) {
-      apply.href = TALLY_URL;
-      apply.target = "_blank";
-      apply.rel = "noopener";
-    }
+    // Keep any ?scout=... referral on the way to the form.
+    if (location.search) apply.href = "apply.html" + location.search;
 
     const setLight = (b) => root.style.setProperty("--b", b);
 
