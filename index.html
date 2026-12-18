@@ -111,6 +111,11 @@
       text-shadow: none;
     }
 
+    /* Under Apply: one line on what we do, then the quieter links for everyone who isn't
+       applying. They share the footer's bracket style, so Apply stays the one bright button. */
+    .tagline { margin: 4px 0 0; font: 400 12px/1.4 var(--mono); color: rgba(241, 236, 255, .55); }
+    .more { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2ch; font-size: 13px; color: rgba(241, 236, 255, .62); }
+
     /* The prompt and its links span the column, the same as on every other page. */
     .home #log, .home .prompt, .home .hint { align-self: stretch; }
     /* Output stays short here so the bulb keeps most of the screen. */
@@ -159,6 +164,12 @@
 |<span class="label">   APPLY -&gt;   </span>|<span class="s">:</span>
 +--------------+<span class="s">:</span>
 <span class="s"> ::::::::::::::::</span></pre></a>
+          <p class="tagline">We invest up to $35k in student founders</p>
+          <div class="more">
+            <!-- Does nothing until there's a thesis to show. -->
+            <button class="btn" type="button" tabindex="-1">[<span class="in"> Thesis </span>]</button>
+            <a class="btn" href="mailto:james@startupincubatorsd.com?subject=Partner%20with%20SIC" tabindex="-1">[<span class="in"> Partner with SIC </span>]</a>
+          </div>
         </div>
       </div>
 
@@ -562,7 +573,7 @@
     function showPage() {
       reveal.classList.add("shown");
       reveal.setAttribute("aria-hidden", "false");
-      apply.tabIndex = 0;
+      reveal.querySelectorAll("a, button").forEach((el) => { el.tabIndex = 0; });
       typeGoal();
     }
 
