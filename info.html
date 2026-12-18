@@ -7,7 +7,7 @@
   <meta name="description" content="What the Startup Incubator Club program is.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     :root {
       --mid-purple: #6A39D7;
@@ -117,14 +117,31 @@
     @keyframes pulse { 50% { opacity: .25; } }
 
     .copy {
+      position: relative;
       max-width: 37em;
       margin: 0;
-      font-weight: 400;
-      letter-spacing: .01em;
+      font-weight: 300; /* thin strokes, like the wire cathodes in a nixie tube */
+      letter-spacing: .02em;
     }
-    /* Each word is a bulb; the script sets its color and glow from how hot its filament is. */
-    .w { color: rgb(24, 15, 13); }
-    .w.hot { font-weight: 500; } /* a thicker filament */
+    /* The fine wire mesh in front of a nixie tube's digits: only shows over lit strokes. */
+    .copy::after {
+      content: "";
+      position: absolute;
+      inset: -28px;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      /* Fade the mesh out at its edges so it never shows as a box. */
+      --fade-x: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+      --fade-y: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+      -webkit-mask-image: var(--fade-x), var(--fade-y);
+      -webkit-mask-composite: source-in;
+      mask-image: var(--fade-x), var(--fade-y);
+      mask-composite: intersect;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='7' height='12.124'><path d='M0 0L3.5 2.021L7 0M3.5 2.021V6.062M0 8.083L3.5 6.062L7 8.083V12.124M0 8.083V12.124' fill='none' stroke='%23000' stroke-opacity='.3' stroke-width='.6'/></svg>");
+    }
+    /* Each word is a tube; the script sets its color and glow from how lit it is. */
+    .w { color: rgb(58, 47, 42); }
+    .w.hot { font-weight: 400; } /* a thicker cathode */
     .copy [data-max], .copy [data-hot] { white-space: nowrap; } /* "I think" / "I know." never split */
 
     .prompt {
@@ -273,15 +290,14 @@
       }
     })(document.getElementById("copy"), 1, false);
 
-    // Filament color by temperature: dark glass, dull red, orange, then up to a clean warm white.
+    // Nixie glow by power: dull unlit wire, a dim red-orange strike, then neon orange.
     const HEAT = [
-      [0.00, [24, 15, 13]],
-      [0.30, [120, 34, 10]],
-      [0.55, [225, 105, 40]],
-      [0.78, [255, 200, 140]],
-      [0.90, [255, 236, 214]],
-      [1.00, [255, 247, 238]],
-      [HOT_MAX, [255, 255, 255]], // white-hot: only "I know." gets here
+      [0.00, [58, 47, 42]],
+      [0.35, [140, 45, 10]],
+      [0.70, [240, 110, 30]],
+      [0.90, [255, 160, 64]],
+      [1.00, [255, 182, 92]],
+      [HOT_MAX, [255, 222, 160]], // the hottest tube burns toward yellow-white: only "I know."
     ];
     function heatColor(t) {
       t = Math.max(0, Math.min(HOT_MAX, t));
@@ -302,21 +318,23 @@
       const a = Math.pow(w.temp, 1.6);
       const al = (x) => Math.min(1, x).toFixed(3);
       if (a < 0.01) { w.el.style.textShadow = "none"; return; }
-      // Bloom like a real bulb: a tight white core, then a soft halo that warms as it fades.
+      // Neon glow: a hot core on the stroke, then orange that deepens as it spreads.
       w.el.style.textShadow = w.hot
-        ? `0 0 1px rgba(255, 255, 255, ${al(0.95 * a)}),` +
-          ` 0 0 4px rgba(255, 255, 250, ${al(0.7 * a)}),` +
-          ` 0 0 12px rgba(255, 246, 230, ${al(0.45 * a)}),` +
-          ` 0 0 28px rgba(255, 230, 195, ${al(0.28 * a)}),` +
-          ` 0 0 60px rgba(255, 210, 160, ${al(0.15 * a)})`
-        : `0 0 1px rgba(${r}, ${g}, ${b}, ${al(0.5 * a)}),` +
-          ` 0 0 4px rgba(255, 248, 236, ${al(0.28 * a)}),` +
-          ` 0 0 12px rgba(255, 232, 200, ${al(0.14 * a)}),` +
-          ` 0 0 30px rgba(255, 214, 170, ${al(0.07 * a)})`;
+        ? `0 0 1px rgba(255, 236, 190, ${al(0.95 * a)}),` +
+          ` 0 0 3px rgba(255, 170, 70, ${al(0.9 * a)}),` +
+          ` 0 0 8px rgba(255, 125, 30, ${al(0.65 * a)}),` +
+          ` 0 0 18px rgba(255, 100, 15, ${al(0.4 * a)}),` +
+          ` 0 0 40px rgba(255, 85, 5, ${al(0.22 * a)})`
+        : `0 0 1px rgba(255, 200, 130, ${al(0.7 * a)}),` +
+          ` 0 0 3px rgba(255, 140, 40, ${al(0.7 * a)}),` +
+          ` 0 0 8px rgba(255, 110, 20, ${al(0.42 * a)}),` +
+          ` 0 0 18px rgba(255, 90, 10, ${al(0.22 * a)}),` +
+          ` 0 0 36px rgba(255, 80, 0, ${al(0.1 * a)})`;
     }
 
     // ---- light map: a warm pool right around each word, a dim spill farther out ----
     let gw = 0, gh = 0, img = null;
+    let reach = 1; // light radius follows the text size, so small screens don't pile up light
 
     function measure() {
       // Words scrolled out of the terminal don't light the screen.
@@ -335,9 +353,13 @@
       canvas.width = gw;
       canvas.height = gh;
       img = ctx.createImageData(gw, gh);
+      reach = parseFloat(getComputedStyle(document.getElementById("copy")).fontSize) / 19;
       measure();
       draw();
     }
+
+    // Soft ceiling: light adds up linearly when faint, then rolls off instead of blowing out.
+    const roll = (raw, cap) => cap * (1 - Math.exp(-raw / cap));
 
     function draw() {
       const data = img.data;
@@ -346,7 +368,7 @@
       for (const w of words) {
         if (w.vis && w.temp > 0.02) lights.push([w.gx, w.gy, Math.pow(w.temp, 2.4) * (w.hot ? 2.6 : 1)]);
       }
-      const nearR2 = (55 / CELL) ** 2, farR2 = (240 / CELL) ** 2;
+      const nearR2 = (55 * reach / CELL) ** 2, farR2 = (240 * reach / CELL) ** 2;
       let p = 0;
       for (let j = 0; j < gh; j++) {
         const y = j + 0.5;
@@ -363,10 +385,10 @@
           }
           // A little noise so the faint gradient doesn't band into rings.
           const n = Math.random() - 0.5;
-          // Near-white light with just a little warmth.
-          data[p++] = BG[0] + near * 21 + far * 0.55 + n;
-          data[p++] = BG[1] + near * 20 + far * 0.52 + n;
-          data[p++] = BG[2] + near * 18 + far * 0.6 + n;
+          // Neon orange light on the glass and the screen behind it.
+          data[p++] = BG[0] + roll(near * 26 + far * 0.75, 150) + n;
+          data[p++] = BG[1] + roll(near * 11 + far * 0.28, 62) + n;
+          data[p++] = BG[2] + roll(near * 3 + far * 0.12, 18) + n;
           data[p++] = 255;
         }
       }
