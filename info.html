@@ -12,24 +12,30 @@
     :root {
       --mid-purple: #6A39D7;
       --lavender: #F1ECFF;
+      --yellow: #FCCC3C;
+      --term: #0b0a0f;                     /* the terminal's background */
+      --dim: rgba(241, 236, 255, .46);     /* terminal UI text */
+      --faint: rgba(241, 236, 255, .24);
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; }
+    html { background: var(--term); }
 
     body {
       min-height: 100svh;
       display: grid;
       grid-template-rows: 1fr auto;
-      background: #000;
+      background: var(--term);
       color: var(--lavender);
-      font-family: var(--mono);
+      font: 14px/1.6 var(--mono);
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* The room: a light map the words paint, plus wall grain that only shows where it's lit. */
+    /* The screen: a light map the glowing words paint onto, plus grain that only shows where it's lit. */
     #light {
       position: fixed;
       inset: 0;
@@ -47,27 +53,105 @@
       background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='.9 0 0 0 .35  .9 0 0 0 .35  .9 0 0 0 .35  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
     }
 
-    main {
+    /* ---- terminal chrome ---- */
+    .term {
       position: relative;
       z-index: 2;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 72px 24px;
+      flex-direction: column;
+      min-width: 0;
     }
+    .bar {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(241, 236, 255, .07);
+      font-size: 12px;
+      color: var(--faint);
+    }
+    .dots { display: flex; gap: 7px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(241, 236, 255, .12); }
+    .bar .title { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      width: 100%;
+      max-width: 980px;
+      padding: clamp(18px, 4vw, 44px) clamp(16px, 4vw, 44px) 32px;
+    }
+
+    .welcome {
+      align-self: flex-start;
+      max-width: 100%;
+      padding: 14px 20px;
+      border: 1px solid rgba(106, 57, 215, .6);
+      border-radius: 6px;
+      line-height: 1.75;
+    }
+    .welcome .mark { color: var(--yellow); }
+    .welcome .sub { color: var(--dim); }
+
+    .turn { color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .turn .ps { color: var(--faint); }
+    .sys { color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 1.6em; }
+    #log { display: flex; flex-direction: column; gap: 6px; }
+    #log:empty { display: none; }
+
+    /* The reply: a status dot, then the paragraph of bulbs. */
+    .reply { display: flex; gap: .7em; }
+    .reply .dot, .copy {
+      font-size: clamp(15px, 1.7vw, 19px);
+      line-height: 2.15;
+    }
+    .reply .dot { flex: none; color: var(--faint); }
+    .reply.streaming .dot { animation: pulse 1s ease-in-out infinite; }
+    .reply.done .dot { color: var(--yellow); }
+    @keyframes pulse { 50% { opacity: .25; } }
 
     .copy {
       max-width: 37em;
       margin: 0;
-      font-size: clamp(15px, 1.7vw, 19px);
       font-weight: 400;
       letter-spacing: .01em;
-      line-height: 2.15;
     }
-
     /* Each word is a bulb; the script sets its color and glow from how hot its filament is. */
     .w { color: rgb(24, 15, 13); }
     .w.hot { font-weight: 500; } /* a thicker filament */
+
+    .prompt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      padding: 10px 14px;
+      border: 1px solid rgba(241, 236, 255, .16);
+      border-radius: 6px;
+      transition: border-color 150ms ease;
+    }
+    .prompt:focus-within { border-color: rgba(106, 57, 215, .85); }
+    .prompt .ps { color: var(--dim); }
+    .prompt input {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: var(--lavender);
+      font: inherit;
+      caret-color: var(--yellow);
+      caret-shape: block;
+    }
+    .hint { margin-top: -14px; padding-left: 2px; font-size: 12px; color: var(--faint); }
+    .hint a { color: inherit; text-decoration: none; }
+    .hint a:hover { color: var(--lavender); }
+    .hint a:focus-visible { outline: 2px solid var(--mid-purple); outline-offset: 2px; }
+    @media (pointer: coarse) { .prompt input { font-size: 16px; } } /* no zoom-on-focus on phones */
 
     footer {
       position: relative;
@@ -87,26 +171,62 @@
     footer a[aria-current="page"] { color: var(--lavender); }
     footer a:focus-visible { outline: 2px solid var(--mid-purple); outline-offset: 3px; }
     .links { display: flex; gap: 24px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reply.streaming .dot { animation: none; }
+    }
   </style>
 </head>
 <body>
   <canvas id="light" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
 
-  <main>
-    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">About the program</h1>
-    <p class="copy" id="copy">
-      /goal is a two-quarter program for UCSD founders.
-      We fund 5 to 10 of you based on evidence.
-      Start with a $5K grant.
-      After that, money follows proof: talk to real customers, run small, cheap experiments,
-      and every gate you clear unlocks more, up to $35K.
-      Stall, and you get another sprint, not a cut.
-      Nothing you take on becomes personal debt.
-      You decide whether to raise at the end, once you know.
-      Everything here is the distance between <span data-max=".38">I think</span> and <span data-hot>I know.</span>
-    </p>
-  </main>
+  <div class="term">
+    <div class="bar" aria-hidden="true">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="title">sic &mdash; ~/pilot-2027 &mdash; info</span>
+      <span></span>
+    </div>
+
+    <main class="screen">
+      <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">About the program</h1>
+
+      <div class="welcome">
+        <div><span class="mark">&#9673;</span> Startup Incubator Club</div>
+        <div class="sub">/goal - don't stop until you've escaped</div>
+        <div class="sub">/help for commands, /apply to apply</div>
+      </div>
+
+      <div class="turn" id="ask"><span class="ps">&gt;</span> /info</div>
+
+      <div class="reply done" id="reply">
+        <span class="dot" aria-hidden="true">&#9679;</span>
+        <p class="copy" id="copy">
+          /goal is a two-quarter program for UCSD founders.
+          We fund 5 to 10 of you based on evidence.
+          Start with a $5K grant.
+          After that, money follows proof: talk to real customers, run small, cheap experiments,
+          and every gate you clear unlocks more, up to $35K.
+          Stall, and you get another sprint, not a cut.
+          Nothing you take on becomes personal debt.
+          You decide whether to raise at the end, once you know.
+          Everything here is the distance between <span data-max=".38">I think</span> and <span data-hot>I know.</span>
+        </p>
+      </div>
+
+      <div id="log" role="log" aria-live="polite"></div>
+
+      <form class="prompt" id="prompt" autocomplete="off">
+        <span class="ps" aria-hidden="true">&gt;</span>
+        <input id="in" name="cmd" type="text" spellcheck="false" autocapitalize="off"
+               aria-label="Type a command, like /apply or /help">
+      </form>
+      <div class="hint">
+        <a href="apply.html">/apply</a> &middot; <a href="index.html">/home</a> &middot;
+        <a href="mailto:james@startupincubatorsd.com">/contact</a> &middot; /help
+      </div>
+    </main>
+  </div>
 
   <footer>
     <a href="index.html">&copy; 2026 Startup Incubator Club</a>
@@ -119,12 +239,12 @@
   </footer>
 
   <script>
-    const START_MS = 700; // darkness before the first word lights
     const GAP_MS = 55;    // between one word and the next (plus a little jitter)
     const CELL = 10;      // CSS px per light-map pixel (the browser smooths it up)
     const HEAT_MS = 60;   // how fast a filament heats up...
     const COOL_MS = 140;  // ...and cools down
     const HOT_MAX = 1.15; // "I know." runs hotter than any other bulb
+    const BG = [11, 10, 15]; // the terminal background (--term), before any light
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = document.getElementById("light");
@@ -240,9 +360,9 @@
           }
           // A little noise so the faint gradient doesn't band into rings.
           const n = Math.random() - 0.5;
-          data[p++] = near * 24 + far * 0.6 + n;
-          data[p++] = near * 18 + far * 0.4 + n;
-          data[p++] = near * 12 + far * 0.8 + n;
+          data[p++] = BG[0] + near * 24 + far * 0.6 + n;
+          data[p++] = BG[1] + near * 18 + far * 0.4 + n;
+          data[p++] = BG[2] + near * 12 + far * 0.8 + n;
           data[p++] = 255;
         }
       }
@@ -253,6 +373,7 @@
     const WARM_UP = [[0, 1]];
     const SPUTTER = [[0, 1], [40, 0], [90, 1], [130, 0.1], [200, 1]];
     const STUTTER = [[0, 0.1], [60, 1], [110, 0], [170, 1]];
+    const OFF = [[0, 0]];
     const anims = [];
     let raf = 0, last = 0;
 
@@ -298,8 +419,10 @@
     }
 
     // Every few seconds one bulb stutters.
+    let stutterTimer = 0;
     function idleStutter() {
-      setTimeout(() => {
+      clearTimeout(stutterTimer);
+      stutterTimer = setTimeout(() => {
         const pool = words.filter((w) => !w.hot);
         const w = pool[Math.floor(Math.random() * pool.length)];
         anims.push({ w, t0: performance.now(), pattern: STUTTER });
@@ -315,6 +438,119 @@
       requestAnimationFrame(() => { pending = false; measure(); draw(); });
     }
 
+    // ---- the terminal session ----
+    const ask = document.getElementById("ask");
+    const reply = document.getElementById("reply");
+    const log = document.getElementById("log");
+    const form = document.getElementById("prompt");
+    const input = document.getElementById("in");
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    let busy = false;
+
+    // Stream the reply: the words light one after another, like an answer coming in.
+    function stream(onDone) {
+      busy = true;
+      reply.classList.remove("done");
+      reply.classList.add("streaming");
+      anims.length = 0;
+      const t0 = performance.now() + 250;
+      words.forEach((w, i) => anims.push({
+        w,
+        t0: t0 + i * GAP_MS + (Math.random() - 0.5) * 40,
+        pattern: Math.random() < 0.2 ? SPUTTER : WARM_UP,
+      }));
+      run();
+      setTimeout(() => {
+        reply.classList.remove("streaming");
+        reply.classList.add("done");
+        busy = false;
+        idleStutter();
+        if (onDone) onDone();
+      }, 250 + words.length * GAP_MS + 400);
+    }
+
+    function line(cls, text) {
+      const el = document.createElement("div");
+      el.className = cls;
+      if (cls === "turn") {
+        const ps = document.createElement("span");
+        ps.className = "ps";
+        ps.textContent = ">";
+        el.append(ps, " " + text);
+      } else {
+        el.textContent = text;
+      }
+      log.append(el);
+      while (log.children.length > 24) log.firstElementChild.remove();
+    }
+    const say = (...lines) => lines.forEach((t) => line("sys", t));
+    function go(url) {
+      say("opening " + url.replace(/^mailto:/, "") + " ...");
+      setTimeout(() => { location.href = url; }, 300);
+    }
+
+    const COMMANDS = {
+      "/help": () => say(
+        "/apply     apply to the pilot",
+        "/info      replay this page",
+        "/goal      the rule",
+        "/contact   email us",
+        "/home      back to the light",
+        "/clear     clear the screen"),
+      "/apply": () => go("apply.html"),
+      "/home": () => go("index.html"),
+      "/exit": () => go("index.html"),
+      "/contact": () => go("mailto:james@startupincubatorsd.com"),
+      "/goal": () => say("don't stop until you've escaped."),
+      "/clear": () => { log.textContent = ""; },
+      "/info": () => {
+        if (reduce) return say("you're looking at it.");
+        // Cool every bulb, then light them again.
+        anims.length = 0;
+        clearTimeout(stutterTimer);
+        words.forEach((w) => anims.push({ w, t0: performance.now(), pattern: OFF }));
+        run();
+        busy = true;
+        setTimeout(() => stream(), 700);
+      },
+    };
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const raw = input.value.trim();
+      input.value = "";
+      if (!raw) return;
+      const cmd = (raw.startsWith("/") ? raw : "/" + raw).toLowerCase().split(/\s+/)[0];
+      line("turn", raw);
+      if (COMMANDS[cmd]) COMMANDS[cmd]();
+      else say(`unknown command: ${raw}`, "try /help");
+      form.scrollIntoView({ block: "nearest" });
+    });
+
+    // The first command types itself.
+    function typeIntro() {
+      busy = true;
+      ask.hidden = true;
+      reply.hidden = true;
+      input.readOnly = true;
+      const text = "/info";
+      let i = 0;
+      const step = () => {
+        input.value = text.slice(0, ++i);
+        if (i < text.length) return setTimeout(step, 85);
+        setTimeout(() => {
+          input.value = "";
+          input.readOnly = false;
+          ask.hidden = false;
+          reply.hidden = false;
+          measure();
+          stream(() => { if (finePointer) input.focus({ preventScroll: true }); });
+        }, 380);
+      };
+      setTimeout(step, 600);
+    }
+
     resize();
     addEventListener("resize", resize);
     addEventListener("scroll", redrawSoon, { passive: true });
@@ -324,14 +560,7 @@
       for (const w of words) { w.power = w.temp = w.max; paint(w); }
       draw();
     } else {
-      const t0 = performance.now() + START_MS;
-      words.forEach((w, i) => anims.push({
-        w,
-        t0: t0 + i * GAP_MS + (Math.random() - 0.5) * 40,
-        pattern: Math.random() < 0.2 ? SPUTTER : WARM_UP,
-      }));
-      run();
-      setTimeout(idleStutter, START_MS + words.length * GAP_MS + 600);
+      typeIntro();
     }
   </script>
 </body>
