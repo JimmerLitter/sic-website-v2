@@ -29,7 +29,8 @@
       z-index: 0;
     }
 
-    /* The form sits on the one lit sheet in the terminal, inside an orange ASCII frame. */
+    /* The form sits straight on the terminal, inside an orange ASCII frame. Its dark
+       colours and mono font are set in Tally (Customize > Custom theme), so the two match. */
     .sheet-box {
       width: 100%;
       padding: 1.2em 2ch;
@@ -39,21 +40,15 @@
       color: var(--orange);
       text-shadow: 0 0 6px rgba(255, 140, 40, .55), 0 0 16px rgba(255, 100, 15, .25);
     }
-    .sheet {
-      padding: clamp(20px, 5vw, 52px);
-      background: #FDFCFF;
-      box-shadow:
-        0 40px 140px -30px rgba(255, 140, 40, .3),
-        0 0 220px rgba(255, 95, 12, .12);
-    }
+    .sheet { padding: clamp(16px, 4vw, 40px) clamp(8px, 3vw, 32px); }
     @keyframes lightUp {
       from { opacity: 0; transform: translateY(8px); }
       to   { opacity: 1; transform: none; }
     }
     .sheet iframe { display: block; width: 100%; border: 0; }
 
-    .fallback { margin: 0; font-size: 14px; color: var(--charcoal); }
-    .fallback a { color: var(--mid-purple); }
+    .fallback { margin: 0; font-size: 14px; color: var(--lavender); }
+    .fallback a { color: var(--orange); }
 
     @media (prefers-reduced-motion: reduce) {
       .sheet-box { animation: none; }
