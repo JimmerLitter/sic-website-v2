@@ -52,11 +52,12 @@
       height: 220vmax;
       transform: translate(-50%, -50%) scale(calc(.35 + .65 * var(--b)));
       opacity: var(--b);
+      /* Same neon orange as the info page's glowing words. */
       background: radial-gradient(circle,
-        rgba(255, 243, 196, .50) 0%,
-        rgba(252, 204, 60, .20) 7%,
-        rgba(106, 57, 215, .20) 20%,
-        rgba(75, 27, 167, .10) 32%,
+        rgba(255, 214, 160, .50) 0%,
+        rgba(255, 140, 40, .22) 7%,
+        rgba(255, 95, 12, .13) 20%,
+        rgba(140, 40, 0, .07) 32%,
         transparent 50%);
       pointer-events: none;
       z-index: 0;
@@ -75,7 +76,7 @@
       z-index: 1;
       width: 120px;
       height: 160px;
-      filter: drop-shadow(0 0 calc(var(--b) * 36px) rgba(252, 204, 60, calc(var(--b) * .85)));
+      filter: drop-shadow(0 0 calc(var(--b) * 36px) rgba(255, 120, 30, calc(var(--b) * .85)));
     }
     .bulb .lit { opacity: var(--b); }
 
@@ -172,9 +173,9 @@
     <svg class="bulb" viewBox="0 0 120 160" aria-hidden="true">
       <defs>
         <radialGradient id="glass" cx="50%" cy="58%" r="55%">
-          <stop offset="0%" stop-color="#FFF6D6"/>
-          <stop offset="35%" stop-color="#FCCC3C" stop-opacity=".75"/>
-          <stop offset="100%" stop-color="#FCCC3C" stop-opacity=".12"/>
+          <stop offset="0%" stop-color="#FFE2B0"/>
+          <stop offset="35%" stop-color="#FF9A3C" stop-opacity=".75"/>
+          <stop offset="100%" stop-color="#FF6A14" stop-opacity=".12"/>
         </radialGradient>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="2.2" result="b"/>
@@ -191,13 +192,13 @@
       <path d="M42 38 H78 V48 C78 60 104 70 104 104 A44 44 0 1 1 16 104 C16 70 42 60 42 48 Z"
             fill="rgba(241,236,255,.02)" stroke="rgba(241,236,255,.22)" stroke-width="1.5"/>
       <path class="lit" d="M42 38 H78 V48 C78 60 104 70 104 104 A44 44 0 1 1 16 104 C16 70 42 60 42 48 Z"
-            fill="url(#glass)" stroke="#FFE7A1" stroke-width="1.5"/>
+            fill="url(#glass)" stroke="#FFB65C" stroke-width="1.5"/>
 
       <!-- filament: dark wire, then the glowing one on top -->
       <path d="M52 38 V92 M68 38 V92 M52 92 l2 -6 l3 8 l3 -8 l3 8 l3 -8 l2 6"
             fill="none" stroke="#3d3850" stroke-width="1.4" stroke-linejoin="round"/>
       <path class="lit" d="M52 38 V92 M68 38 V92 M52 92 l2 -6 l3 8 l3 -8 l3 8 l3 -8 l2 6"
-            fill="none" stroke="#FFF3C4" stroke-width="1.6" stroke-linejoin="round" filter="url(#glow)"/>
+            fill="none" stroke="#FFDCA6" stroke-width="1.6" stroke-linejoin="round" filter="url(#glow)"/>
     </svg>
 
     <div class="reveal" id="reveal" aria-hidden="true">
