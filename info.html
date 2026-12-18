@@ -67,6 +67,7 @@
 
     /* Each word is a bulb; the script sets its color and glow from how hot its filament is. */
     .w { color: rgb(24, 15, 13); }
+    .w.hot { font-weight: 500; } /* a thicker filament */
 
     footer {
       position: relative;
@@ -123,6 +124,7 @@
     const CELL = 10;      // CSS px per light-map pixel (the browser smooths it up)
     const HEAT_MS = 60;   // how fast a filament heats up...
     const COOL_MS = 140;  // ...and cools down
+    const HOT_MAX = 1.15; // "I know." runs hotter than any other bulb
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = document.getElementById("light");
@@ -139,9 +141,9 @@
             if (!tok) continue;
             if (/^\s+$/.test(tok)) { frag.append(tok); continue; }
             const span = document.createElement("span");
-            span.className = "w";
+            span.className = hot ? "w hot" : "w";
             span.textContent = tok;
-            const own = hot ? 1 : max * (0.92 + Math.random() * 0.08);
+            const own = hot ? HOT_MAX : max * (0.9 + Math.random() * 0.07);
             words.push({ el: span, max: own, hot, power: 0, temp: 0, gx: 0, gy: 0 });
             frag.append(span);
           }
@@ -160,9 +162,10 @@
       [0.80, [255, 190, 120]],
       [0.92, [255, 226, 186]],
       [1.00, [255, 244, 228]],
+      [HOT_MAX, [255, 253, 250]], // white-hot: only "I know." gets here
     ];
     function heatColor(t) {
-      t = Math.max(0, Math.min(1, t));
+      t = Math.max(0, Math.min(HOT_MAX, t));
       for (let i = 1; i < HEAT.length; i++) {
         const [t1, c1] = HEAT[i];
         if (t <= t1) {
@@ -178,11 +181,18 @@
       const [r, g, b] = heatColor(w.temp);
       w.el.style.color = `rgb(${r}, ${g}, ${b})`;
       const a = Math.pow(w.temp, 1.6);
-      const bloom = w.hot ? 1.8 : 1;
-      w.el.style.textShadow = a < 0.01 ? "none" :
-        `0 0 1px rgba(${r}, ${g}, ${b}, ${(0.6 * a).toFixed(3)}),` +
-        ` 0 0 6px rgba(255, 196, 130, ${(0.26 * a).toFixed(3)}),` +
-        ` 0 0 20px rgba(255, 140, 60, ${(0.11 * a * bloom).toFixed(3)})`;
+      const al = (x) => Math.min(1, x).toFixed(3);
+      if (a < 0.01) { w.el.style.textShadow = "none"; return; }
+      w.el.style.textShadow = w.hot
+        // White-hot: a bright core and a wide halo that spills past its own letters.
+        ? `0 0 1px rgba(255, 255, 255, ${al(0.9 * a)}),` +
+          ` 0 0 5px rgba(255, 244, 220, ${al(0.55 * a)}),` +
+          ` 0 0 14px rgba(255, 214, 150, ${al(0.4 * a)}),` +
+          ` 0 0 34px rgba(255, 170, 80, ${al(0.28 * a)}),` +
+          ` 0 0 70px rgba(255, 140, 60, ${al(0.16 * a)})`
+        : `0 0 1px rgba(${r}, ${g}, ${b}, ${al(0.6 * a)}),` +
+          ` 0 0 6px rgba(255, 196, 130, ${al(0.26 * a)}),` +
+          ` 0 0 20px rgba(255, 140, 60, ${al(0.11 * a)})`;
     }
 
     // ---- light map: a warm pool right around each word, a dim spill farther out ----
@@ -211,7 +221,7 @@
       // A filament's light output climbs much faster than its temperature.
       const lights = [];
       for (const w of words) {
-        if (w.temp > 0.02) lights.push([w.gx, w.gy, Math.pow(w.temp, 2.4) * (w.hot ? 1.6 : 1)]);
+        if (w.temp > 0.02) lights.push([w.gx, w.gy, Math.pow(w.temp, 2.4) * (w.hot ? 2.6 : 1)]);
       }
       const nearR2 = (55 / CELL) ** 2, farR2 = (240 / CELL) ** 2;
       let p = 0;
