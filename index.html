@@ -48,10 +48,11 @@
     }
 
     /* The bulb is three stacked grids of characters: metal (base and cord), glass, filament. */
-    .ascii {
+    /* The bulb and the /goal banner are character grids; the script sizes them to fit. */
+    .ascii, .banner {
       position: relative;
       z-index: 1;
-      font: 400 12px/1 var(--mono); /* the script fits this to the stage */
+      font: 400 var(--cell, 12px)/1 var(--mono);
       letter-spacing: 0;
       user-select: none;
       /* No ligatures: "!=" and "==" must stay two characters. */
@@ -78,25 +79,14 @@
     }
     .reveal.shown { opacity: 1; transform: none; pointer-events: auto; }
 
-    .goal {
-      max-width: 100%;
-      margin: 0;
-      min-height: 1.6em;
-      font-size: clamp(14px, 1.6vw, 16px);
-      line-height: 1.6;
-      color: rgba(241, 236, 255, .7);
-    }
-    .goal .cmd { color: var(--lavender); }
-    .cursor {
-      display: inline-block;
-      width: .6em;
-      height: 1.1em;
-      margin-left: 2px;
-      vertical-align: -.18em;
-      background: var(--orange);
-      animation: blink 1.1s steps(1) infinite;
-    }
+    /* The /goal line as an ASCII banner: letters, their drop shadow, a block cursor. */
+    .goal { max-width: 100%; }
+    .banner { margin: 0; white-space: pre; text-align: left; font-size: var(--tcell, 9px); color: rgba(241, 236, 255, .72); }
+    .banner .c { color: var(--lavender); }              /* "/GOAL" */
+    .banner .s { color: rgba(241, 236, 255, .17); }     /* shadow */
+    .banner .k { color: var(--orange); animation: blink 1.1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
+    .goal-plain { margin: 0; color: rgba(241, 236, 255, .7); }
 
     .apply {
       margin-top: clamp(14px, 3vh, 28px);
@@ -118,7 +108,7 @@
     .home #log::-webkit-scrollbar { display: none; }
 
     @media (prefers-reduced-motion: reduce) {
-      .cursor { animation: none; }
+      .banner .k { animation: none; }
       .reveal { transition: none; }
     }
   </style>
@@ -149,10 +139,11 @@
         </div>
 
         <div class="reveal" id="reveal" aria-hidden="true">
-          <p class="goal">
+          <div class="goal">
             <span class="sr-only">/goal - don't stop until you've escaped</span>
-            <span aria-hidden="true"><span class="cmd" id="cmd"></span><span id="rest"></span><span class="cursor"></span></span>
-          </p>
+            <pre class="banner" id="banner" aria-hidden="true"></pre>
+            <noscript><p class="goal-plain">/goal - don't stop until you've escaped</p></noscript>
+          </div>
           <a class="apply" id="apply" href="apply.html" tabindex="-1">Apply &rarr;</a>
         </div>
       </div>
@@ -397,18 +388,140 @@
       placeLight(project(T.point([0, 0.35, 0])));
     }
 
+    // =====================================================================
+    // The /goal line as an ASCII banner: a 5-row pixel font, two characters per
+    // pixel (a cell is about half as wide as it is tall), with a one-character
+    // drop shadow so it stands out like the bulb.
+    // =====================================================================
+    const GOAL = "/goal - don't stop until you've escaped";
+    const CMD_LEN = 5; // "/goal" is drawn brighter
+    const FONT = {
+      "/": ["..#", "..#", ".#.", "#..", "#.."],
+      "-": ["...", "...", "###", "...", "..."],
+      "'": ["#", "#", ".", ".", "."],
+      " ": ["..", "..", "..", "..", ".."],
+      A: [".##.", "#..#", "####", "#..#", "#..#"],
+      C: [".###", "#...", "#...", "#...", ".###"],
+      D: ["###.", "#..#", "#..#", "#..#", "###."],
+      E: ["####", "#...", "###.", "#...", "####"],
+      G: [".###", "#...", "#.##", "#..#", ".###"],
+      I: ["###", ".#.", ".#.", ".#.", "###"],
+      L: ["#...", "#...", "#...", "#...", "####"],
+      N: ["#...#", "##..#", "#.#.#", "#..##", "#...#"],
+      O: [".##.", "#..#", "#..#", "#..#", ".##."],
+      P: ["###.", "#..#", "###.", "#...", "#..."],
+      S: [".###", "#...", ".##.", "...#", "###."],
+      T: ["#####", "..#..", "..#..", "..#..", "..#.."],
+      U: ["#..#", "#..#", "#..#", "#..#", ".##."],
+      V: ["#...#", "#...#", "#...#", ".#.#.", "..#.."],
+      Y: ["#...#", ".#.#.", "..#..", "..#..", "..#.."],
+    };
+    const CURSOR = ["##", "##", "##", "##", "##"];
+    const PX = 2;          // characters per font pixel
+    const TEXT_SCALE = .75; // banner cells are this size of the bulb's
+    const LINE_ROWS = 7;   // 5 for the letters, 1 for their shadow, 1 blank
+    const EMPTY_C = 0, CMD_C = 1, TEXT_C = 2, SHADOW_C = 3, CURSOR_C = 4;
+
+    // Words that can start a new line. "/goal" drops its " - " when a line ends after it.
+    const WORDS = [...GOAL.matchAll(/[^\s-]\S*/g)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
+
+    // One way of breaking the line: bit k of mask breaks after word k.
+    function layoutGoal(mask) {
+      const lines = [[]];
+      WORDS.forEach((w, k) => {
+        if (k > 0) {
+          if (mask & (1 << (k - 1))) lines.push([]);
+          else for (let i = WORDS[k - 1].end; i < w.start; i++) lines[lines.length - 1].push(i);
+        }
+        for (let i = w.start; i < w.end; i++) lines[lines.length - 1].push(i);
+      });
+      // Positions and widths are in characters.
+      const placed = lines.map((idxs) => {
+        let x = 0;
+        const glyphs = idxs.map((i) => {
+          const g = FONT[GOAL[i].toUpperCase()];
+          const p = { i, x, g };
+          x += (g[0].length + 1) * PX;
+          return p;
+        });
+        return { glyphs, width: x + CURSOR[0].length * PX }; // room for the cursor at the end
+      });
+      const cols = Math.max(...placed.map((l) => l.width)) + 1; // + the shadow
+      placed.forEach((l) => { l.left = Math.floor((cols - 1 - l.width) / 2); });
+      return { lines: placed, cols, rows: placed.length * LINE_ROWS - 1 };
+    }
+    const LAYOUTS = Array.from({ length: 1 << (WORDS.length - 1) }, (_, m) => layoutGoal(m));
+
+    const banner = document.getElementById("banner");
+    let goalLayout = LAYOUTS[0];
+    let typed = 0; // how many characters of GOAL are showing
+
+    function drawGoal() {
+      const { lines, cols: W, rows: H } = goalLayout;
+      const grid = new Uint8Array(W * H);
+      const stamp = (g, top, left, v) => g.forEach((row, r) => {
+        for (let c = 0; c < row.length * PX; c++) if (row[Math.floor(c / PX)] === "#") grid[(top + r) * W + left + c] = v;
+      });
+      let cur = { top: 0, left: lines[0].left };
+      lines.forEach((line, li) => {
+        const top = li * LINE_ROWS;
+        for (const p of line.glyphs) {
+          if (p.i >= typed) break;
+          stamp(p.g, top, line.left + p.x, p.i < CMD_LEN ? CMD_C : TEXT_C);
+          cur = { top, left: line.left + p.x + (p.g[0].length + 1) * PX };
+        }
+      });
+      // The shadow falls one row down and one column right of every lit pixel.
+      for (let r = 0; r < H - 1; r++) {
+        for (let c = 0; c < W - 1; c++) {
+          const v = grid[r * W + c], s = (r + 1) * W + c + 1;
+          if ((v === CMD_C || v === TEXT_C) && grid[s] === EMPTY_C) grid[s] = SHADOW_C;
+        }
+      }
+      stamp(CURSOR, cur.top, cur.left, CURSOR_C);
+
+      // Build the rows as runs of one kind. Only these fixed characters ever go in.
+      const CH = [" ", "#", "#", ":", "#"], CLS = ["", "c", "", "s", "k"];
+      let html = "";
+      for (let r = 0; r < H; r++) {
+        for (let c = 0; c < W;) {
+          const v = grid[r * W + c];
+          let e = c;
+          while (e < W && grid[r * W + e] === v) e++;
+          const run = CH[v].repeat(e - c);
+          html += CLS[v] ? `<span class="${CLS[v]}">${run}</span>` : run;
+          c = e;
+        }
+        html += "\n";
+      }
+      banner.innerHTML = html;
+    }
+
     // ---- fitting and light ----
     const stage = document.getElementById("stage");
     const ascii = document.getElementById("ascii");
     const light = document.getElementById("light");
 
-    // Size the characters so the whole bulb, plus the /goal line and Apply, fits the stage.
+    // Pick the character size and the banner's line breaks so the bulb, the banner and
+    // Apply all fit the stage as large as they can. The banner never runs wider than
+    // ~900px, so on big screens it wraps instead of becoming a thin strip.
     function fitBulb() {
       const gap = parseFloat(getComputedStyle(reveal).marginTop) || 0;
-      const h = stage.clientHeight - reveal.offsetHeight - gap - 4;
+      const h = stage.clientHeight - (reveal.offsetHeight - banner.offsetHeight) - gap - 4;
       const w = stage.clientWidth * 0.94;
-      const size = Math.max(4, Math.min(15, h / ROWS, w / (COLS * 0.6)));
-      ascii.style.fontSize = size.toFixed(2) + "px";
+      const bw = Math.min(w, 900);
+      let best = null;
+      for (const L of LAYOUTS) {
+        const s = Math.min(15, h / (ROWS + L.rows * TEXT_SCALE), w / (COLS * 0.6), bw / (L.cols * 0.6 * TEXT_SCALE));
+        if (!best || s > best.s + 0.05 || (Math.abs(s - best.s) <= 0.05 && L.lines.length < best.L.lines.length)) {
+          best = { s, L };
+        }
+      }
+      goalLayout = best.L;
+      const s = Math.max(4, best.s);
+      stage.style.setProperty("--cell", s.toFixed(2) + "px");
+      stage.style.setProperty("--tcell", (s * TEXT_SCALE).toFixed(2) + "px");
+      drawGoal();
     }
 
     function placeLight(c) {
@@ -441,19 +554,13 @@
       typeGoal();
     }
 
+    // Type the banner out a character at a time, with a beat after "/goal".
     function typeGoal() {
-      const cmd = "/goal";
-      const rest = " - don't stop until you've escaped";
-      const cmdEl = document.getElementById("cmd");
-      const restEl = document.getElementById("rest");
-      if (reduce) { cmdEl.textContent = cmd; restEl.textContent = rest; return; }
-      const full = cmd + rest;
-      let i = 0;
+      if (reduce) { typed = GOAL.length; drawGoal(); return; }
       const tick = () => {
-        i++;
-        cmdEl.textContent = full.slice(0, Math.min(i, cmd.length));
-        restEl.textContent = i > cmd.length ? full.slice(cmd.length, i) : "";
-        if (i < full.length) setTimeout(tick, i === cmd.length ? 300 : 36);
+        typed++;
+        drawGoal();
+        if (typed < GOAL.length) setTimeout(tick, typed === CMD_LEN ? 300 : 36);
       };
       tick();
     }
