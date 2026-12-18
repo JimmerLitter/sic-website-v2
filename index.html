@@ -88,19 +88,32 @@
     @keyframes blink { 50% { opacity: 0; } }
     .goal-plain { margin: 0; color: rgba(241, 236, 255, .7); }
 
+    /* Apply is an ASCII button: an orange box with the banner's drop shadow. Hovered or
+       focused, the label turns inverse, like a selected item in a terminal menu. */
     .apply {
       margin-top: clamp(14px, 3vh, 28px);
       display: inline-block;
-      padding: 12px 22px;
+      color: var(--orange);
+      font: 500 14px/1.15 var(--mono);
+      text-decoration: none;
+      text-shadow: 0 0 6px rgba(255, 140, 40, .55), 0 0 16px rgba(255, 100, 15, .25);
+      outline: none;
+    }
+    .apply pre {
+      margin: 0;
+      font: inherit;
+      white-space: pre;
+      text-align: left;
+      font-variant-ligatures: none; /* "->" stays two characters */
+      font-feature-settings: "liga" 0, "calt" 0;
+    }
+    .apply .s { color: rgba(241, 236, 255, .17); text-shadow: none; }
+    .apply .label { transition: background 120ms ease, color 120ms ease; }
+    .apply:hover .label, .apply:focus-visible .label {
       background: var(--orange);
       color: var(--charcoal);
-      font: 500 14px/1 var(--mono);
-      text-decoration: none;
-      border-radius: 2px;
-      transition: background 150ms ease;
+      text-shadow: none;
     }
-    .apply:hover { background: var(--lavender); }
-    .apply:focus-visible { outline: 2px solid var(--mid-purple); outline-offset: 3px; }
 
     .home #log, .home .prompt, .home .hint { width: min(720px, 100%); }
     /* Output stays short here so the bulb keeps most of the screen. */
@@ -144,7 +157,10 @@
             <pre class="banner" id="banner" aria-hidden="true"></pre>
             <noscript><p class="goal-plain">/goal - don't stop until you've escaped</p></noscript>
           </div>
-          <a class="apply" id="apply" href="apply.html" tabindex="-1">Apply &rarr;</a>
+          <a class="apply" id="apply" href="apply.html" tabindex="-1" aria-label="Apply"><pre aria-hidden="true">+--------------+
+|<span class="label">   APPLY -&gt;   </span>|<span class="s">:</span>
++--------------+<span class="s">:</span>
+<span class="s"> ::::::::::::::::</span></pre></a>
         </div>
       </div>
 
