@@ -24,8 +24,11 @@
     html, body { margin: 0; }
     html { background: var(--term); }
 
+    /* One screen, no page scroll: the terminal keeps its own scrollback. */
     body {
-      min-height: 100svh;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
       display: grid;
       grid-template-rows: 1fr auto;
       background: var(--term);
@@ -60,6 +63,8 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+      min-height: 0;
+      overflow: hidden;
     }
     .bar {
       display: grid;
@@ -77,24 +82,27 @@
 
     .screen {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 22px;
       width: 100%;
       max-width: 980px;
-      padding: clamp(18px, 4vw, 44px) clamp(16px, 4vw, 44px) 32px;
+      padding: clamp(16px, 4vh, 44px) clamp(16px, 4vw, 44px) clamp(16px, 3vh, 32px);
     }
 
-    .welcome {
-      align-self: flex-start;
-      max-width: 100%;
-      padding: 14px 20px;
-      border: 1px solid rgba(106, 57, 215, .6);
-      border-radius: 6px;
-      line-height: 1.75;
+    /* Everything above the prompt. If it outgrows the screen it scrolls here, never the page. */
+    .transcript {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      overflow-y: auto;
+      scrollbar-width: none;
     }
-    .welcome .mark { color: var(--yellow); }
-    .welcome .sub { color: var(--dim); }
+    .transcript::-webkit-scrollbar { display: none; }
 
     .turn { color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; }
     .turn .ps { color: var(--faint); }
@@ -105,7 +113,8 @@
     /* The reply: a status dot, then the paragraph of bulbs. */
     .reply { display: flex; gap: .7em; }
     .reply .dot, .copy {
-      font-size: clamp(15px, 1.7vw, 19px);
+      /* Sized by the screen's width and height, so the whole paragraph fits without scrolling. */
+      font-size: clamp(13px, min(1.7vw, 2.4vh), 19px);
       line-height: 2.15;
     }
     .reply .dot { flex: none; color: var(--faint); }
@@ -122,6 +131,7 @@
     /* Each word is a bulb; the script sets its color and glow from how hot its filament is. */
     .w { color: rgb(24, 15, 13); }
     .w.hot { font-weight: 500; } /* a thicker filament */
+    .copy [data-max], .copy [data-hot] { white-space: nowrap; } /* "I think" / "I know." never split */
 
     .prompt {
       display: flex;
@@ -191,12 +201,7 @@
     <main class="screen">
       <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">About the program</h1>
 
-      <div class="welcome">
-        <div><span class="mark">&#9673;</span> Startup Incubator Club</div>
-        <div class="sub">/goal - don't stop until you've escaped</div>
-        <div class="sub">/help for commands, /apply to apply</div>
-      </div>
-
+      <div class="transcript" id="transcript">
       <div class="turn" id="ask"><span class="ps">&gt;</span> /info</div>
 
       <div class="reply done" id="reply">
@@ -215,6 +220,7 @@
       </div>
 
       <div id="log" role="log" aria-live="polite"></div>
+      </div>
 
       <form class="prompt" id="prompt" autocomplete="off">
         <span class="ps" aria-hidden="true">&gt;</span>
@@ -319,10 +325,13 @@
     let gw = 0, gh = 0, img = null;
 
     function measure() {
+      // Words scrolled out of the terminal don't light the screen.
+      const box = document.getElementById("transcript").getBoundingClientRect();
       for (const w of words) {
         const r = w.el.getBoundingClientRect();
         w.gx = (r.left + r.width / 2) / CELL;
         w.gy = (r.top + r.height / 2) / CELL;
+        w.vis = r.bottom > box.top && r.top < box.bottom;
       }
     }
 
@@ -341,7 +350,7 @@
       // A filament's light output climbs much faster than its temperature.
       const lights = [];
       for (const w of words) {
-        if (w.temp > 0.02) lights.push([w.gx, w.gy, Math.pow(w.temp, 2.4) * (w.hot ? 2.6 : 1)]);
+        if (w.vis && w.temp > 0.02) lights.push([w.gx, w.gy, Math.pow(w.temp, 2.4) * (w.hot ? 2.6 : 1)]);
       }
       const nearR2 = (55 / CELL) ** 2, farR2 = (240 / CELL) ** 2;
       let p = 0;
@@ -439,6 +448,7 @@
     }
 
     // ---- the terminal session ----
+    const transcript = document.getElementById("transcript");
     const ask = document.getElementById("ask");
     const reply = document.getElementById("reply");
     const log = document.getElementById("log");
@@ -505,6 +515,7 @@
       "/clear": () => { log.textContent = ""; },
       "/info": () => {
         if (reduce) return say("you're looking at it.");
+        transcript.scrollTop = ask.offsetTop; // bring the reply back into view
         // Cool every bulb, then light them again.
         anims.length = 0;
         clearTimeout(stutterTimer);
@@ -523,9 +534,11 @@
       if (!raw) return;
       const cmd = (raw.startsWith("/") ? raw : "/" + raw).toLowerCase().split(/\s+/)[0];
       line("turn", raw);
+      transcript.scrollTop = transcript.scrollHeight; // newest output sits just above the prompt
       if (COMMANDS[cmd]) COMMANDS[cmd]();
       else say(`unknown command: ${raw}`, "try /help");
-      form.scrollIntoView({ block: "nearest" });
+      if (cmd !== "/info") transcript.scrollTop = transcript.scrollHeight;
+      redrawSoon();
     });
 
     // The first command types itself.
@@ -553,7 +566,7 @@
 
     resize();
     addEventListener("resize", resize);
-    addEventListener("scroll", redrawSoon, { passive: true });
+    transcript.addEventListener("scroll", redrawSoon, { passive: true });
     if (document.fonts) document.fonts.ready.then(redrawSoon);
 
     if (reduce) {
