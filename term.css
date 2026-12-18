@@ -107,7 +107,6 @@ footer > [data-rule] { top: -.5em; }
 button.btn { padding: 0; background: none; border: 0; font: inherit; cursor: pointer; }
 .btn .in { transition: background 120ms ease, color 120ms ease; }
 .btn:hover .in, .btn:focus-visible .in { background: var(--lavender); color: var(--term); }
-.btn[aria-current="page"] { color: var(--lavender); }
 
 .screen {
   position: relative;
@@ -118,6 +117,7 @@ button.btn { padding: 0; background: none; border: 0; font: inherit; cursor: poi
   gap: 22px;
   width: 100%;
   max-width: 980px;
+  margin-inline: auto; /* the same centred column on every page */
   padding: clamp(16px, 4vh, 44px) clamp(16px, 4vw, 44px) clamp(16px, 3vh, 32px);
 }
 

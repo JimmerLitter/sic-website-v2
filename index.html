@@ -10,11 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="term.css">
   <style>
-    .screen.home {
-      max-width: none;
-      align-items: center;
-      gap: 18px;
-    }
+    .screen.home { align-items: center; }
 
     /* Where the bulb hangs: whatever room the terminal output leaves. The script sizes the
        bulb's characters to fit it. */
@@ -115,7 +111,8 @@
       text-shadow: none;
     }
 
-    .home #log, .home .prompt, .home .hint { width: min(720px, 100%); }
+    /* The prompt and its links span the column, the same as on every other page. */
+    .home #log, .home .prompt, .home .hint { align-self: stretch; }
     /* Output stays short here so the bulb keeps most of the screen. */
     .home #log { flex: none; max-height: 26vh; overflow-y: auto; scrollbar-width: none; }
     .home #log::-webkit-scrollbar { display: none; }
@@ -171,13 +168,13 @@
         <input id="in" name="cmd" type="text" spellcheck="false" autocapitalize="off"
                aria-label="Type a command, like /apply or /help">
       </form>
-      <div class="hint"><a class="btn" href="apply.html">[<span class="in">/apply</span>]</a> <a class="btn" href="info.html">[<span class="in">/info</span>]</a> <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in">/contact</span>]</a> <button class="btn" type="button" data-cmd="/help">[<span class="in">/help</span>]</button></div>
+      <div class="hint"><a class="btn" href="index.html" aria-current="page">[<span class="in">/home</span>]</a> <a class="btn" href="info.html">[<span class="in">/info</span>]</a> <a class="btn" href="apply.html">[<span class="in">/apply</span>]</a> <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in">/contact</span>]</a> <button class="btn" type="button" data-cmd="/help">[<span class="in">/help</span>]</button></div>
     </main>
   </div>
 
   <footer>
     <span data-rule></span>
-    <span>(c) 2026 Startup Incubator Club</span>
+    <a class="btn" href="index.html"><span class="in">(c) 2026 Startup Incubator Club</span></a>
     <nav class="links" aria-label="Footer">
       <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in"> Contact </span>]</a>
       <a class="btn" href="info.html">[<span class="in"> Info </span>]</a>
@@ -569,13 +566,19 @@
       typeGoal();
     }
 
-    // Type the banner out a character at a time, with a beat after "/goal".
+    // Type the banner out a character at a time, with a beat after "/goal". Then the prompt
+    // is ready for typing, as on the info page (with a mouse only, so phones keep their
+    // keyboard down).
+    function promptReady() {
+      if (window.matchMedia("(pointer: fine)").matches) document.getElementById("in").focus({ preventScroll: true });
+    }
     function typeGoal() {
-      if (reduce) { typed = GOAL.length; drawGoal(); return; }
+      if (reduce) { typed = GOAL.length; drawGoal(); promptReady(); return; }
       const tick = () => {
         typed++;
         drawGoal();
         if (typed < GOAL.length) setTimeout(tick, typed === CMD_LEN ? 300 : 36);
+        else promptReady();
       };
       tick();
     }

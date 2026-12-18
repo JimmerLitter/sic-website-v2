@@ -151,6 +151,13 @@
     watch(el, () => { el.textContent = "-".repeat(Math.floor(el.offsetWidth / charWidth(el))); });
   }
 
+  // Links between the site's own pages keep any ?scout=... referral.
+  if (location.search) {
+    document.querySelectorAll('a.btn[href$=".html"]').forEach((a) => {
+      a.setAttribute("href", a.getAttribute("href") + location.search);
+    });
+  }
+
   document.querySelectorAll("[data-frame]").forEach(frame);
   document.querySelectorAll("[data-rule]").forEach(rule);
   // Character widths change once the web font arrives: measure again and redraw.

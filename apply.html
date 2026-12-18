@@ -31,7 +31,7 @@
 
     /* The form sits on the one lit sheet in the terminal, inside an orange ASCII frame. */
     .sheet-box {
-      width: min(808px, 100%);
+      width: 100%;
       padding: 1.2em 2ch;
       animation: lightUp .9s ease-out both;
     }
@@ -54,8 +54,6 @@
 
     .fallback { margin: 0; font-size: 14px; color: var(--charcoal); }
     .fallback a { color: var(--mid-purple); }
-
-    .screen .prompt { width: min(808px, 100%); }
 
     @media (prefers-reduced-motion: reduce) {
       .sheet-box { animation: none; }
@@ -94,7 +92,7 @@
         <input id="in" name="cmd" type="text" spellcheck="false" autocapitalize="off"
                aria-label="Type a command, like /home or /help">
       </form>
-      <div class="hint"><a class="btn" href="index.html">[<span class="in">/home</span>]</a> <a class="btn" href="info.html">[<span class="in">/info</span>]</a> <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in">/contact</span>]</a> <button class="btn" type="button" data-cmd="/help">[<span class="in">/help</span>]</button></div>
+      <div class="hint"><a class="btn" href="index.html">[<span class="in">/home</span>]</a> <a class="btn" href="info.html">[<span class="in">/info</span>]</a> <a class="btn" href="apply.html" aria-current="page">[<span class="in">/apply</span>]</a> <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in">/contact</span>]</a> <button class="btn" type="button" data-cmd="/help">[<span class="in">/help</span>]</button></div>
     </main>
   </div>
 
