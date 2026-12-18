@@ -8,36 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="term.css">
   <style>
-    :root {
-      --mid-purple: #6A39D7;
-      --lavender: #F1ECFF;
-      --yellow: #FCCC3C;
-      --term: #0b0a0f;                     /* the terminal's background */
-      --dim: rgba(241, 236, 255, .46);     /* terminal UI text */
-      --faint: rgba(241, 236, 255, .24);
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    html, body { margin: 0; }
-    html { background: var(--term); }
-
-    /* One screen, no page scroll: the terminal keeps its own scrollback. */
-    body {
-      height: 100vh;
-      height: 100svh;
-      overflow: hidden;
-      display: grid;
-      grid-template-rows: 1fr auto;
-      background: var(--term);
-      color: var(--lavender);
-      font: 14px/1.6 var(--mono);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
     /* The screen: a light map the glowing words paint onto. It's drawn small, so a blur
        smooths it into soft light instead of visible blocks. */
     #light {
@@ -48,41 +20,6 @@
       z-index: 0;
       pointer-events: none;
       filter: blur(6px);
-    }
-
-    /* ---- terminal chrome ---- */
-    .term {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-      overflow: hidden;
-    }
-    .bar {
-      display: grid;
-      grid-template-columns: 44px 1fr 44px;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border-bottom: 1px solid rgba(241, 236, 255, .07);
-      font-size: 12px;
-      color: var(--faint);
-    }
-    .dots { display: flex; gap: 7px; }
-    .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(241, 236, 255, .12); }
-    .bar .title { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .screen {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-      width: 100%;
-      max-width: 980px;
-      padding: clamp(16px, 4vh, 44px) clamp(16px, 4vw, 44px) clamp(16px, 3vh, 32px);
     }
 
     /* Everything above the prompt. If it outgrows the screen it scrolls here, never the page. */
@@ -98,12 +35,6 @@
     }
     .transcript::-webkit-scrollbar { display: none; }
 
-    .turn { color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; }
-    .turn .ps { color: var(--faint); }
-    .sys { color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 1.6em; }
-    #log { display: flex; flex-direction: column; gap: 6px; }
-    #log:empty { display: none; }
-
     /* The reply: a status dot, then the paragraph of bulbs. */
     .reply { display: flex; gap: .7em; }
     .reply .dot, .copy {
@@ -113,7 +44,7 @@
     }
     .reply .dot { flex: none; color: var(--faint); }
     .reply.streaming .dot { animation: pulse 1s ease-in-out infinite; }
-    .reply.done .dot { color: var(--yellow); }
+    .reply.done .dot { color: var(--orange); }
     @keyframes pulse { 50% { opacity: .25; } }
 
     .copy {
@@ -144,61 +75,14 @@
     .w.hot { font-weight: 400; } /* a thicker cathode */
     .copy [data-max], .copy [data-hot] { white-space: nowrap; } /* "I think" / "I know." never split */
 
-    .prompt {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 6px;
-      padding: 10px 14px;
-      border: 1px solid rgba(241, 236, 255, .16);
-      border-radius: 6px;
-      transition: border-color 150ms ease;
-    }
-    .prompt:focus-within { border-color: rgba(106, 57, 215, .85); }
-    .prompt .ps { color: var(--dim); }
-    .prompt input {
-      flex: 1;
-      min-width: 0;
-      padding: 0;
-      background: transparent;
-      border: 0;
-      outline: none;
-      color: var(--lavender);
-      font: inherit;
-      caret-color: var(--yellow);
-      caret-shape: block;
-    }
-    .hint { margin-top: -14px; padding-left: 2px; font-size: 12px; color: var(--faint); }
-    .hint a { color: inherit; text-decoration: none; }
-    .hint a:hover { color: var(--lavender); }
-    .hint a:focus-visible { outline: 2px solid var(--mid-purple); outline-offset: 2px; }
-    @media (pointer: coarse) { .prompt input { font-size: 16px; } } /* no zoom-on-focus on phones */
-
-    footer {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px 16px;
-      padding: 18px clamp(20px, 6vw, 96px);
-      border-top: 1px solid rgba(241, 236, 255, .1);
-      font-size: 12px;
-      color: rgba(241, 236, 255, .45);
-    }
-    footer a { color: inherit; text-decoration: none; }
-    footer a:hover { color: var(--lavender); text-decoration: underline; text-underline-offset: 4px; }
-    footer a[aria-current="page"] { color: var(--lavender); }
-    footer a:focus-visible { outline: 2px solid var(--mid-purple); outline-offset: 3px; }
-    .links { display: flex; gap: 24px; }
+    .prompt { margin-top: 6px; }
 
     @media (prefers-reduced-motion: reduce) {
       .reply.streaming .dot { animation: none; }
     }
   </style>
 </head>
-<body>
+<body class="fit">
   <canvas id="light" aria-hidden="true"></canvas>
 
   <div class="term">
@@ -209,7 +93,7 @@
     </div>
 
     <main class="screen">
-      <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">About the program</h1>
+      <h1 class="sr-only">About the program</h1>
 
       <div class="transcript" id="transcript">
       <div class="turn" id="ask"><span class="ps">&gt;</span> /info</div>
@@ -254,8 +138,9 @@
     </nav>
   </footer>
 
+  <script src="term.js"></script>
   <script>
-    const GAP_MS = 55;    // between one word and the next (plus a little jitter)
+    const GAP_MS = 55;   // between one word and the next (plus a little jitter)
     const CELL = 10;      // CSS px per light-map pixel (the browser smooths it up)
     const HEAT_MS = 60;   // how fast a filament heats up...
     const COOL_MS = 140;  // ...and cools down
@@ -468,15 +353,34 @@
     const transcript = document.getElementById("transcript");
     const ask = document.getElementById("ask");
     const reply = document.getElementById("reply");
-    const log = document.getElementById("log");
-    const form = document.getElementById("prompt");
-    const input = document.getElementById("in");
     const finePointer = window.matchMedia("(pointer: fine)").matches;
-    let busy = false;
+
+    // The shared prompt, with /info replaying this page instead of opening it.
+    const term = SICTerm({
+      page: "/info",
+      commands: {
+        "/info": () => {
+          if (reduce) return term.say("you're looking at it.");
+          transcript.scrollTop = ask.offsetTop; // bring the reply back into view
+          // Cool every bulb, then light them again.
+          anims.length = 0;
+          clearTimeout(stutterTimer);
+          words.forEach((w) => anims.push({ w, t0: performance.now(), pattern: OFF }));
+          run();
+          term.setBusy(true);
+          setTimeout(() => stream(), 700);
+        },
+      },
+      afterCommand(cmd) {
+        if (cmd !== "/info") transcript.scrollTop = transcript.scrollHeight; // newest output above the prompt
+        redrawSoon();
+      },
+    });
+    const input = term.input;
 
     // Stream the reply: the words light one after another, like an answer coming in.
     function stream(onDone) {
-      busy = true;
+      term.setBusy(true);
       reply.classList.remove("done");
       reply.classList.add("streaming");
       anims.length = 0;
@@ -490,77 +394,15 @@
       setTimeout(() => {
         reply.classList.remove("streaming");
         reply.classList.add("done");
-        busy = false;
+        term.setBusy(false);
         idleStutter();
         if (onDone) onDone();
       }, 250 + words.length * GAP_MS + 400);
     }
 
-    function line(cls, text) {
-      const el = document.createElement("div");
-      el.className = cls;
-      if (cls === "turn") {
-        const ps = document.createElement("span");
-        ps.className = "ps";
-        ps.textContent = ">";
-        el.append(ps, " " + text);
-      } else {
-        el.textContent = text;
-      }
-      log.append(el);
-      while (log.children.length > 24) log.firstElementChild.remove();
-    }
-    const say = (...lines) => lines.forEach((t) => line("sys", t));
-    function go(url) {
-      say("opening " + url.replace(/^mailto:/, "") + " ...");
-      setTimeout(() => { location.href = url; }, 300);
-    }
-
-    const COMMANDS = {
-      "/help": () => say(
-        "/apply     apply to the pilot",
-        "/info      replay this page",
-        "/goal      the rule",
-        "/contact   email us",
-        "/home      back to the light",
-        "/clear     clear the screen"),
-      "/apply": () => go("apply.html"),
-      "/home": () => go("index.html"),
-      "/exit": () => go("index.html"),
-      "/contact": () => go("mailto:james@startupincubatorsd.com"),
-      "/goal": () => say("don't stop until you've escaped."),
-      "/clear": () => { log.textContent = ""; },
-      "/info": () => {
-        if (reduce) return say("you're looking at it.");
-        transcript.scrollTop = ask.offsetTop; // bring the reply back into view
-        // Cool every bulb, then light them again.
-        anims.length = 0;
-        clearTimeout(stutterTimer);
-        words.forEach((w) => anims.push({ w, t0: performance.now(), pattern: OFF }));
-        run();
-        busy = true;
-        setTimeout(() => stream(), 700);
-      },
-    };
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (busy) return;
-      const raw = input.value.trim();
-      input.value = "";
-      if (!raw) return;
-      const cmd = (raw.startsWith("/") ? raw : "/" + raw).toLowerCase().split(/\s+/)[0];
-      line("turn", raw);
-      transcript.scrollTop = transcript.scrollHeight; // newest output sits just above the prompt
-      if (COMMANDS[cmd]) COMMANDS[cmd]();
-      else say(`unknown command: ${raw}`, "try /help");
-      if (cmd !== "/info") transcript.scrollTop = transcript.scrollHeight;
-      redrawSoon();
-    });
-
     // The first command types itself.
     function typeIntro() {
-      busy = true;
+      term.setBusy(true);
       ask.hidden = true;
       reply.hidden = true;
       input.readOnly = true;

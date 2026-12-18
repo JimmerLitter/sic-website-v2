@@ -8,80 +8,60 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="term.css">
   <style>
-    /* Club colors, from the sicwebsite Tailwind config */
-    :root {
-      --mid-purple: #6A39D7;
-      --lavender: #F1ECFF;
-      --yellow: #FCCC3C;
-      --orange: #FF9A3C; /* the neon orange of the bulb and the info page */
-      --charcoal: #1E1B2E;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-      --b: 0; /* brightness 0..1, driven by the script */
+    .screen.home {
+      max-width: none;
+      align-items: center;
+      gap: 18px;
     }
 
-    * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; }
-
-    body {
-      min-height: 100svh;
-      display: grid;
-      grid-template-rows: 1fr auto;
-      background: #000;
-      color: var(--lavender);
-      font-family: var(--mono);
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    main {
+    /* Where the bulb hangs: whatever room the terminal output leaves. The script sizes the
+       bulb's characters to fit it. */
+    .stage {
       position: relative;
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      text-align: center;
-      padding: 0 24px 32px;
+      justify-content: center;
     }
-
-    /* ---- the light itself ---- */
+    /* The light the bulb throws on the room. The script keeps it centred on the globe. */
     .light {
-      position: absolute;
+      position: fixed;
       left: 50%;
-      top: calc(14vh + 108px);
+      top: 40%;
       width: 220vmax;
       height: 220vmax;
-      transform: translate(-50%, -50%) scale(calc(.35 + .65 * var(--b)));
-      opacity: var(--b);
-      /* Same neon orange as the info page's glowing words. */
+      transform: translate(-50%, -50%) scale(calc(.35 + .65 * var(--b, 0)));
+      opacity: var(--b, 0);
       background: radial-gradient(circle,
-        rgba(255, 214, 160, .50) 0%,
-        rgba(255, 140, 40, .22) 7%,
-        rgba(255, 95, 12, .13) 20%,
-        rgba(140, 40, 0, .07) 32%,
+        rgba(255, 214, 160, .34) 0%,
+        rgba(255, 140, 40, .16) 6%,
+        rgba(255, 95, 12, .10) 18%,
+        rgba(140, 40, 0, .05) 30%,
         transparent 50%);
       pointer-events: none;
       z-index: 0;
     }
 
-    .cord {
+    /* The bulb is three stacked grids of characters: metal (base and cord), glass, filament. */
+    .ascii {
       position: relative;
       z-index: 1;
-      width: 1px;
-      height: 14vh;
-      background: rgba(241, 236, 255, calc(.10 + .35 * var(--b)));
+      font: 400 12px/1 var(--mono); /* the script fits this to the stage */
+      letter-spacing: 0;
+      user-select: none;
+      /* No ligatures: "!=" and "==" must stay two characters. */
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0;
     }
+    .ascii pre { margin: 0; font: inherit; white-space: pre; }
+    .ascii pre + pre { position: absolute; inset: 0; }
 
-    .bulb {
-      position: relative;
-      z-index: 1;
-      width: 120px;
-      height: 160px;
-      filter: drop-shadow(0 0 calc(var(--b) * 36px) rgba(255, 120, 30, calc(var(--b) * .85)));
-    }
-    .bulb .lit { opacity: var(--b); }
-
-    /* ---- what the light reveals ---- */
+    /* What the light reveals. */
     .reveal {
       position: relative;
       z-index: 1;
@@ -89,7 +69,8 @@
       flex-direction: column;
       align-items: center;
       max-width: 100%;
-      margin-top: 36px;
+      margin-top: clamp(10px, 2.5vh, 24px);
+      text-align: center;
       opacity: 0;
       transform: translateY(10px);
       transition: opacity .9s ease, transform .9s ease;
@@ -118,7 +99,7 @@
     @keyframes blink { 50% { opacity: 0; } }
 
     .apply {
-      margin-top: 32px;
+      margin-top: clamp(14px, 3vh, 28px);
       display: inline-block;
       padding: 12px 22px;
       background: var(--orange);
@@ -129,29 +110,12 @@
       transition: background 150ms ease;
     }
     .apply:hover { background: var(--lavender); }
+    .apply:focus-visible { outline: 2px solid var(--mid-purple); outline-offset: 3px; }
 
-    footer {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px 16px;
-      padding: 18px clamp(20px, 6vw, 96px);
-      border-top: 1px solid rgba(241, 236, 255, calc(.08 + .1 * var(--b)));
-      font-size: 12px;
-      color: rgba(241, 236, 255, .45);
-    }
-    .links { display: flex; gap: 24px; }
-    .links a { color: inherit; text-decoration: none; }
-    .links a:hover { color: var(--lavender); text-decoration: underline; text-underline-offset: 4px; }
-    .apply:focus-visible, .links a:focus-visible { outline: 2px solid var(--mid-purple); outline-offset: 3px; }
-
-    .sr-only {
-      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
-    }
+    .home #log, .home .prompt, .home .hint { width: min(720px, 100%); }
+    /* Output stays short here so the bulb keeps most of the screen. */
+    .home #log { flex: none; max-height: 26vh; overflow-y: auto; scrollbar-width: none; }
+    .home #log::-webkit-scrollbar { display: none; }
 
     @media (prefers-reduced-motion: reduce) {
       .cursor { animation: none; }
@@ -160,56 +124,51 @@
   </style>
   <noscript>
     <style>
-      :root { --b: 1; }
       .reveal { opacity: 1; transform: none; pointer-events: auto; }
     </style>
   </noscript>
 </head>
-<body>
-  <main>
-    <h1 class="sr-only">Startup Incubator Club</h1>
-    <div class="light" aria-hidden="true"></div>
+<body class="fit">
+  <div class="light" id="light" aria-hidden="true"></div>
 
-    <div class="cord" aria-hidden="true"></div>
-    <svg class="bulb" viewBox="0 0 120 160" aria-hidden="true">
-      <defs>
-        <radialGradient id="glass" cx="50%" cy="58%" r="55%">
-          <stop offset="0%" stop-color="#FFE2B0"/>
-          <stop offset="35%" stop-color="#FF9A3C" stop-opacity=".75"/>
-          <stop offset="100%" stop-color="#FF6A14" stop-opacity=".12"/>
-        </radialGradient>
-        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2.2" result="b"/>
-          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-      </defs>
-
-      <!-- screw base -->
-      <rect x="50" y="0" width="20" height="8" rx="2" fill="#1d1a28"/>
-      <rect x="44" y="8" width="32" height="30" rx="3" fill="#24202f" stroke="#3a354b" stroke-width="1"/>
-      <path d="M44 16 H76 M44 23 H76 M44 30 H76" stroke="#3a354b" stroke-width="1"/>
-
-      <!-- glass: unlit outline, then the lit fill on top -->
-      <path d="M42 38 H78 V48 C78 60 104 70 104 104 A44 44 0 1 1 16 104 C16 70 42 60 42 48 Z"
-            fill="rgba(241,236,255,.02)" stroke="rgba(241,236,255,.22)" stroke-width="1.5"/>
-      <path class="lit" d="M42 38 H78 V48 C78 60 104 70 104 104 A44 44 0 1 1 16 104 C16 70 42 60 42 48 Z"
-            fill="url(#glass)" stroke="#FFB65C" stroke-width="1.5"/>
-
-      <!-- filament: dark wire, then the glowing one on top -->
-      <path d="M52 38 V92 M68 38 V92 M52 92 l2 -6 l3 8 l3 -8 l3 8 l3 -8 l2 6"
-            fill="none" stroke="#3d3850" stroke-width="1.4" stroke-linejoin="round"/>
-      <path class="lit" d="M52 38 V92 M68 38 V92 M52 92 l2 -6 l3 8 l3 -8 l3 8 l3 -8 l2 6"
-            fill="none" stroke="#FFDCA6" stroke-width="1.6" stroke-linejoin="round" filter="url(#glow)"/>
-    </svg>
-
-    <div class="reveal" id="reveal" aria-hidden="true">
-      <p class="goal">
-        <span class="sr-only">/goal - don't stop until you've escaped</span>
-        <span aria-hidden="true"><span class="cmd" id="cmd"></span><span id="rest"></span><span class="cursor"></span></span>
-      </p>
-      <a class="apply" id="apply" href="apply.html" tabindex="-1">Apply &rarr;</a>
+  <div class="term">
+    <div class="bar" aria-hidden="true">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="title">sic &mdash; ~ &mdash; home</span>
+      <span></span>
     </div>
-  </main>
+
+    <main class="screen home">
+      <h1 class="sr-only">Startup Incubator Club</h1>
+
+      <div class="stage" id="stage">
+        <div class="ascii" id="ascii" aria-hidden="true">
+          <pre id="metal"></pre>
+          <pre id="glass"></pre>
+          <pre id="wire"></pre>
+        </div>
+
+        <div class="reveal" id="reveal" aria-hidden="true">
+          <p class="goal">
+            <span class="sr-only">/goal - don't stop until you've escaped</span>
+            <span aria-hidden="true"><span class="cmd" id="cmd"></span><span id="rest"></span><span class="cursor"></span></span>
+          </p>
+          <a class="apply" id="apply" href="apply.html" tabindex="-1">Apply &rarr;</a>
+        </div>
+      </div>
+
+      <div id="log" role="log" aria-live="polite"></div>
+      <form class="prompt" id="prompt" autocomplete="off">
+        <span class="ps" aria-hidden="true">&gt;</span>
+        <input id="in" name="cmd" type="text" spellcheck="false" autocapitalize="off"
+               aria-label="Type a command, like /apply or /help">
+      </form>
+      <div class="hint">
+        <a href="apply.html">/apply</a> &middot; <a href="info.html">/info</a> &middot;
+        <a href="mailto:james@startupincubatorsd.com">/contact</a> &middot; /help
+      </div>
+    </main>
+  </div>
 
   <footer>
     <span>&copy; 2026 Startup Incubator Club</span>
@@ -221,18 +180,260 @@
     </nav>
   </footer>
 
+  <script src="term.js"></script>
   <script>
     const DELAY_MS = 1000; // dark for this long before the bulb comes on
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const root = document.documentElement;
     const reveal = document.getElementById("reveal");
     const apply = document.getElementById("apply");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // Keep any ?scout=... referral on the way to the form.
     if (location.search) apply.href = "apply.html" + location.search;
 
-    const setLight = (b) => root.style.setProperty("--b", b);
+    const log = document.getElementById("log");
+    SICTerm({
+      page: "/home",
+      maxLines: 12,
+      afterCommand() { fitBulb(); log.scrollTop = log.scrollHeight; },
+    });
 
+    // =====================================================================
+    // The ASCII bulb: a tiny 3D renderer, after ComputerBread/ASCII-3D.
+    // Mesh -> rotate -> skip back faces -> project -> fill cells with characters.
+    // World units, y points down (the bulb hangs base-up), the camera looks along +z.
+    // =====================================================================
+    const COLS = 48, ROWS = 32;
+    const ASPECT = 1 / 0.6;  // a cell is 0.6em wide and 1em tall
+    const CAM = 6.2;         // camera distance
+    const FOCAL = 46;        // focal length, in rows
+    const CY = 19;           // screen row of the model's origin
+    const PIVOT = -4.6;      // where the cord is tied, above the top edge
+    const RAMP = " .,-~:;=!*#$@";
+
+    // Profiles are [radius, y] from top to bottom, spun around the y axis.
+    const baseProfile = [[0, -1.98], [0.14, -1.96], [0.2, -1.9]];
+    for (let y = -1.86; y < -1.0; y += 0.05) {
+      baseProfile.push([0.43 + 0.035 * Math.cos(((y + 1.86) / 0.24) * 2 * Math.PI), y]); // screw threads
+    }
+    baseProfile.push([0.46, -1.0]);
+
+    const glassProfile = [[0.42, -1.0], [0.38, -0.85], [0.4, -0.7], [0.47, -0.56]];
+    for (let i = 0; i <= 20; i++) {
+      const phi = 0.55 + (Math.PI - 0.55) * (i / 20); // the globe: a sphere around y = 0.35
+      glassProfile.push([Math.sin(phi), 0.35 - Math.cos(phi)]);
+    }
+
+    function lathe(profile, segs) {
+      const tris = [];
+      const ring = (k) => profile.map(([r, y]) => {
+        const a = (k / segs) * 2 * Math.PI;
+        return [r * Math.cos(a), y, r * Math.sin(a)];
+      });
+      for (let k = 0; k < segs; k++) {
+        const A = ring(k), B = ring(k + 1);
+        for (let i = 0; i < profile.length - 1; i++) {
+          for (const t of [[A[i], B[i], A[i + 1]], [B[i], B[i + 1], A[i + 1]]]) {
+            const n = normal(t[0], t[1], t[2]);
+            if (!n) continue; // degenerate (at the axis)
+            // Point every normal outward from the axis.
+            const cx = t[0][0] + t[1][0] + t[2][0], cz = t[0][2] + t[1][2] + t[2][2];
+            if (n[0] * cx + n[2] * cz < 0) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
+            tris.push({ v: t, n });
+          }
+        }
+      }
+      return tris;
+    }
+    function normal(a, b, c) {
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      const len = Math.hypot(n[0], n[1], n[2]);
+      return len < 1e-9 ? null : [n[0] / len, n[1] / len, n[2] / len];
+    }
+
+    const METAL = lathe(baseProfile, 30);
+    const GLASS = lathe(glassProfile, 30);
+
+    // The filament: two support wires and a coil between them, inside the globe.
+    const WIRE = [];
+    const seg = (a, b, n) => { for (let i = 0; i <= n; i++) { const t = i / n; WIRE.push({ p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], coil: false }); } };
+    seg([-0.1, -0.95, 0], [-0.28, 0.28, 0], 40);
+    seg([0.1, -0.95, 0], [0.28, 0.28, 0], 40);
+    for (let i = 0; i <= 120; i++) {
+      const t = i / 120, a = t * 7 * 2 * Math.PI;
+      WIRE.push({ p: [-0.28 + 0.56 * t, 0.3 + 0.07 * Math.sin(a), 0.07 * Math.cos(a)], coil: true });
+    }
+
+    const KEY = norm([-0.6, -0.7, -0.8]); // a faint light from the upper left, toward us
+    function norm(v) { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+    // Spin around the bulb's own axis, then swing the whole thing from the cord's knot.
+    function makeTransform(spin, swingZ, swingX) {
+      const cs = Math.cos(spin), ss = Math.sin(spin);
+      const cz = Math.cos(swingZ), sz = Math.sin(swingZ);
+      const cx = Math.cos(swingX), sx = Math.sin(swingX);
+      const rot = (v) => {
+        let x = cs * v[0] + ss * v[2], y = v[1], z = -ss * v[0] + cs * v[2];       // spin (y axis)
+        let x2 = cz * x - sz * y, y2 = sz * x + cz * y;                                // swing (z axis)
+        return [x2, cx * y2 - sx * z, sx * y2 + cx * z];                               // swing (x axis)
+      };
+      const swing = (v) => {
+        const x = v[0], y = v[1] - PIVOT, z = v[2];
+        const x2 = cz * x - sz * y, y2 = sz * x + cz * y;
+        return [x2, cx * y2 - sx * z + PIVOT, sx * y2 + cx * z];
+      };
+      return {
+        point: (v) => { const r = rot([v[0], v[1] - PIVOT, v[2]]); return [r[0], r[1] + PIVOT, r[2]]; },
+        dir: (n) => rot(n),
+        swing,
+      };
+    }
+    const project = (p) => {
+      const z = p[2] + CAM;
+      return [COLS / 2 + (p[0] / z) * FOCAL * ASPECT, CY + (p[1] / z) * FOCAL, z];
+    };
+
+    const N = COLS * ROWS;
+    const zbuf = new Float32Array(N), kind = new Uint8Array(N), chars = new Array(N);
+    const EMPTY = 0, BASE = 1, GLASSK = 2, WIREK = 3;
+    const charFor = (i) => RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.round(i * (RAMP.length - 1))))];
+
+    function raster(tris, T, k, shade) {
+      for (const tri of tris) {
+        const n = T.dir(tri.n);
+        const p0 = T.point(tri.v[0]);
+        // Skip faces turned away from the camera.
+        if (dot(n, [-p0[0], -p0[1], -(p0[2] + CAM)]) <= 0) continue;
+        const a = project(p0), b = project(T.point(tri.v[1])), c = project(T.point(tri.v[2]));
+        const minX = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0])));
+        const maxX = Math.min(COLS - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
+        const minY = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1])));
+        const maxY = Math.min(ROWS - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+        const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        if (Math.abs(area) < 1e-6) continue;
+        const ch = charFor(shade(n));
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            const px = x + 0.5, py = y + 0.5;
+            const w0 = ((b[0] - px) * (c[1] - py) - (b[1] - py) * (c[0] - px)) / area;
+            const w1 = ((c[0] - px) * (a[1] - py) - (c[1] - py) * (a[0] - px)) / area;
+            const w2 = 1 - w0 - w1;
+            if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+            const z = w0 * a[2] + w1 * b[2] + w2 * c[2];
+            const i = y * COLS + x;
+            if (z >= zbuf[i]) continue;
+            zbuf[i] = z; kind[i] = k; chars[i] = ch;
+          }
+        }
+      }
+    }
+
+    const layers = { metal: document.getElementById("metal"), glass: document.getElementById("glass"), wire: document.getElementById("wire") };
+    let b = 0; // how lit the bulb is, 0..1
+
+    function render(t) {
+      zbuf.fill(Infinity); kind.fill(EMPTY);
+      const still = reduce ? 0 : 1;
+      const T = makeTransform(0.35 * t * still + 0.6, 0.07 * Math.sin(t * 1.15) * still, 0.05 * Math.sin(t * 0.8 + 1) * still);
+      const view = [0, 0, -1];
+      const half = norm([KEY[0] + view[0], KEY[1] + view[1], KEY[2] + view[2]]);
+
+      // Metal: lit by the faint key light, and from below by the bulb once it's on.
+      raster(METAL, T, BASE, (n) => 0.06 + 0.7 * Math.max(0, dot(n, KEY)) + 0.45 * b * Math.max(0, n[1]));
+      // Glass: mostly see-through. Edges and a highlight show; once lit, it fills with glow.
+      raster(GLASS, T, GLASSK, (n) => {
+        const facing = Math.max(0, -n[2]);
+        const edge = 1 - facing;
+        const spec = Math.pow(Math.max(0, dot(n, half)), 48);
+        return 0.02 + 0.55 * edge * edge + 0.6 * spec + b * (0.1 + 0.38 * facing);
+      });
+
+      // The cord, from the knot down to the cap.
+      const top = T.swing([0, PIVOT, 0]), cap = T.point([0, -1.98, 0]);
+      const pa = project(top), pb = project(cap);
+      const cordCh = Math.abs(pb[0] - pa[0]) / Math.max(1, pb[1] - pa[1]) < 0.12 ? "|" : (pb[0] > pa[0] ? "\\" : "/");
+      for (let s = 0; s <= 60; s++) {
+        const x = Math.floor(pa[0] + (pb[0] - pa[0]) * (s / 60)), y = Math.floor(pa[1] + (pb[1] - pa[1]) * (s / 60));
+        if (x < 0 || x >= COLS || y < 0 || y >= ROWS) continue;
+        const i = y * COLS + x;
+        if (kind[i] === EMPTY) { kind[i] = BASE; chars[i] = cordCh; zbuf[i] = 99; }
+      }
+
+      // The filament shows through the glass, but not through the metal base.
+      for (let i = 0; i < WIRE.length; i++) {
+        const w = WIRE[i];
+        const p = project(T.point(w.p));
+        const x = Math.floor(p[0]), y = Math.floor(p[1]);
+        if (x < 0 || x >= COLS || y < 0 || y >= ROWS) continue;
+        const k = y * COLS + x;
+        if (kind[k] === BASE && zbuf[k] < p[2]) continue;
+        kind[k] = WIREK;
+        if (w.coil) chars[k] = b > 0.5 ? "*" : "~";
+        else {
+          const q = project(T.point(WIRE[Math.min(i + 1, WIRE.length - 1)].p));
+          const dx = q[0] - p[0], dy = q[1] - p[1];
+          chars[k] = Math.abs(dx) < Math.abs(dy) * 0.4 ? "|" : (dx * dy > 0 ? "\\" : "/");
+        }
+      }
+
+      let m = "", g = "", f = "";
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const i = y * COLS + x, k = kind[i], ch = chars[i];
+          m += k === BASE ? ch : " ";
+          g += k === GLASSK ? ch : " ";
+          f += k === WIREK ? ch : " ";
+        }
+        m += "\n"; g += "\n"; f += "\n";
+      }
+      layers.metal.textContent = m;
+      layers.glass.textContent = g;
+      layers.wire.textContent = f;
+
+      // The room light follows the globe as it swings.
+      placeLight(project(T.point([0, 0.35, 0])));
+    }
+
+    // ---- fitting and light ----
+    const stage = document.getElementById("stage");
+    const ascii = document.getElementById("ascii");
+    const light = document.getElementById("light");
+
+    // Size the characters so the whole bulb, plus the /goal line and Apply, fits the stage.
+    function fitBulb() {
+      const gap = parseFloat(getComputedStyle(reveal).marginTop) || 0;
+      const h = stage.clientHeight - reveal.offsetHeight - gap - 4;
+      const w = stage.clientWidth * 0.94;
+      const size = Math.max(4, Math.min(15, h / ROWS, w / (COLS * 0.6)));
+      ascii.style.fontSize = size.toFixed(2) + "px";
+    }
+
+    function placeLight(c) {
+      const a = ascii.getBoundingClientRect();
+      light.style.left = (a.left + (c[0] / COLS) * a.width) + "px";
+      light.style.top = (a.top + (c[1] / ROWS) * a.height) + "px";
+    }
+
+    function setLight(v) {
+      b = v;
+      root.style.setProperty("--b", v);
+      const lerp = (p, q) => Math.round(p + (q - p) * v);
+      // Glass: pale grey when off, neon orange when lit.
+      layers.glass.style.color = `rgba(${lerp(190, 255)}, ${lerp(185, 170)}, ${lerp(205, 80)}, ${0.42 + 0.58 * v})`;
+      layers.glass.style.textShadow = v < 0.02 ? "none" :
+        `0 0 4px rgba(255, 140, 40, ${(0.7 * v).toFixed(3)}), 0 0 12px rgba(255, 100, 15, ${(0.4 * v).toFixed(3)})`;
+      // Filament: dull wire when off, white-hot orange when lit.
+      layers.wire.style.color = `rgba(${lerp(150, 255)}, ${lerp(130, 226)}, ${lerp(120, 170)}, ${0.55 + 0.45 * v})`;
+      layers.wire.style.textShadow = v < 0.02 ? "none" :
+        `0 0 3px rgba(255, 200, 120, ${v.toFixed(3)}), 0 0 10px rgba(255, 130, 30, ${(0.8 * v).toFixed(3)}), 0 0 22px rgba(255, 90, 10, ${(0.5 * v).toFixed(3)})`;
+      // Metal and cord: dim, a little brighter in the bulb's light.
+      layers.metal.style.color = `rgba(241, 236, 255, ${(0.3 + 0.22 * v).toFixed(3)})`;
+    }
+
+    // ---- turning on ----
     function showPage() {
       reveal.classList.add("shown");
       reveal.setAttribute("aria-hidden", "false");
@@ -259,16 +460,14 @@
 
     // Flicker, then warm up to full brightness, then reveal the page.
     function turnOn() {
-      if (reduce) { setLight(1); showPage(); return; }
       const flicker = [[0, .4], [80, 0], [170, .55], [240, .12], [330, .7]];
-      flicker.forEach(([t, b]) => setTimeout(() => setLight(b), t));
+      flicker.forEach(([t, v]) => setTimeout(() => setLight(v), t));
       const rampStart = 330, rampMs = 900, from = .7;
       setTimeout(() => {
         const t0 = performance.now();
         const step = (now) => {
           const p = Math.min(1, (now - t0) / rampMs);
-          const eased = 1 - Math.pow(1 - p, 3);
-          setLight(from + (1 - from) * eased);
+          setLight(from + (1 - from) * (1 - Math.pow(1 - p, 3)));
           if (p < 1) requestAnimationFrame(step);
         };
         requestAnimationFrame(step);
@@ -276,7 +475,27 @@
       }, rampStart);
     }
 
-    setTimeout(turnOn, DELAY_MS);
+    setLight(0);
+    fitBulb();
+    addEventListener("resize", fitBulb);
+    if (document.fonts) document.fonts.ready.then(fitBulb);
+    if (reduce) {
+      setLight(1);
+      render(0);
+      showPage();
+      const redraw = () => { fitBulb(); render(0); };
+      addEventListener("resize", redraw);
+      if (document.fonts) document.fonts.ready.then(redraw);
+    } else {
+      // Draw at about 30 frames a second: plenty for characters, easy on laptops.
+      let lastDraw = 0;
+      const loop = (now) => {
+        if (now - lastDraw > 33) { lastDraw = now; render(now / 1000); }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+      setTimeout(turnOn, DELAY_MS);
+    }
   </script>
 </body>
 </html>

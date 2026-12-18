@@ -1,0 +1,140 @@
+/* The terminal look every page shares: colors, title bar, prompt, output lines, footer. */
+:root {
+  --mid-purple: #6A39D7;
+  --lavender: #F1ECFF;
+  --yellow: #FCCC3C;
+  --orange: #FF9A3C;                   /* the neon orange of the bulb and the info text */
+  --charcoal: #1E1B2E;
+  --term: #0b0a0f;                     /* the terminal's background */
+  --dim: rgba(241, 236, 255, .46);     /* terminal UI text */
+  --faint: rgba(241, 236, 255, .24);
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+html { background: var(--term); }
+
+body {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: var(--term);
+  color: var(--lavender);
+  font: 14px/1.6 var(--mono);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+/* Pages that fit one screen: the page never scrolls. */
+body.fit {
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ---- window chrome ---- */
+.term {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+body.fit .term { overflow: hidden; }
+
+.bar {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(241, 236, 255, .07);
+  font-size: 12px;
+  color: var(--faint);
+}
+.dots { display: flex; gap: 7px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(241, 236, 255, .12); }
+.bar .title { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  max-width: 980px;
+  padding: clamp(16px, 4vh, 44px) clamp(16px, 4vw, 44px) clamp(16px, 3vh, 32px);
+}
+
+/* ---- the conversation ---- */
+.turn { color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; }
+.turn .ps { color: var(--faint); }
+.sys { color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 1.6em; }
+#log { display: flex; flex-direction: column; gap: 6px; }
+#log:empty { display: none; }
+
+/* ---- the prompt ---- */
+.prompt {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid rgba(241, 236, 255, .16);
+  border-radius: 6px;
+  background: rgba(11, 10, 15, .55);
+  transition: border-color 150ms ease;
+}
+.prompt:focus-within { border-color: rgba(106, 57, 215, .85); }
+.prompt .ps { color: var(--dim); }
+.prompt input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--lavender);
+  font: inherit;
+  caret-color: var(--orange);
+  caret-shape: block;
+}
+@media (pointer: coarse) { .prompt input { font-size: 16px; } } /* no zoom-on-focus on phones */
+
+.hint { position: relative; z-index: 2; margin-top: -14px; padding-left: 2px; font-size: 12px; color: var(--faint); }
+.hint a { color: inherit; text-decoration: none; }
+.hint a:hover { color: var(--lavender); }
+.hint a:focus-visible { outline: 2px solid var(--mid-purple); outline-offset: 2px; }
+
+/* ---- footer ---- */
+footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 18px clamp(20px, 6vw, 96px);
+  border-top: 1px solid rgba(241, 236, 255, .1);
+  font-size: 12px;
+  color: rgba(241, 236, 255, .45);
+}
+footer a { color: inherit; text-decoration: none; }
+footer a:hover { color: var(--lavender); text-decoration: underline; text-underline-offset: 4px; }
+footer a[aria-current="page"] { color: var(--lavender); }
+footer a:focus-visible { outline: 2px solid var(--mid-purple); outline-offset: 3px; }
+.links { display: flex; gap: 24px; }
