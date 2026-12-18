@@ -87,9 +87,10 @@
 
   <div class="term">
     <div class="bar" aria-hidden="true">
-      <span class="dots"><i></i><i></i><i></i></span>
-      <span class="title">sic &mdash; ~/pilot-2027 &mdash; info</span>
+      <span class="dots">o o o</span>
+      <span class="title">sic -- ~/pilot-2027 -- info</span>
       <span></span>
+      <span data-rule></span>
     </div>
 
     <main class="screen">
@@ -99,7 +100,7 @@
       <div class="turn" id="ask"><span class="ps">&gt;</span> /info</div>
 
       <div class="reply done" id="reply">
-        <span class="dot" aria-hidden="true">&#9679;</span>
+        <span class="dot" aria-hidden="true">*</span>
         <p class="copy" id="copy">
           /goal is a two-quarter program for UCSD founders.
           We fund 5 to 10 of you based on evidence.
@@ -116,25 +117,23 @@
       <div id="log" role="log" aria-live="polite"></div>
       </div>
 
-      <form class="prompt" id="prompt" autocomplete="off">
+      <form class="prompt" id="prompt" autocomplete="off" data-frame>
         <span class="ps" aria-hidden="true">&gt;</span>
         <input id="in" name="cmd" type="text" spellcheck="false" autocapitalize="off"
                aria-label="Type a command, like /apply or /help">
       </form>
-      <div class="hint">
-        <a href="apply.html">/apply</a> &middot; <a href="index.html">/home</a> &middot;
-        <a href="mailto:james@startupincubatorsd.com">/contact</a> &middot; /help
-      </div>
+      <div class="hint"><a class="btn" href="apply.html">[<span class="in">/apply</span>]</a> <a class="btn" href="index.html">[<span class="in">/home</span>]</a> <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in">/contact</span>]</a> <button class="btn" type="button" data-cmd="/help">[<span class="in">/help</span>]</button></div>
     </main>
   </div>
 
   <footer>
-    <a href="index.html">&copy; 2026 Startup Incubator Club</a>
+    <span data-rule></span>
+    <a class="btn" href="index.html"><span class="in">(c) 2026 Startup Incubator Club</span></a>
     <nav class="links" aria-label="Footer">
-      <a href="mailto:james@startupincubatorsd.com">Contact</a>
-      <a href="info.html" aria-current="page">Info</a>
+      <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in"> Contact </span>]</a>
+      <a class="btn" href="info.html" aria-current="page">[<span class="in"> Info </span>]</a>
       <!-- Local dashboard for now; becomes https://dashboard.startupincubatorsd.com/login after deploy -->
-      <a href="http://localhost:3000/login">Log in</a>
+      <a class="btn" href="http://localhost:3000/login">[<span class="in"> Log in </span>]</a>
     </nav>
   </footer>
 

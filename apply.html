@@ -29,17 +29,22 @@
       z-index: 0;
     }
 
-    /* The form sits on the one lit sheet in the terminal. */
+    /* The form sits on the one lit sheet in the terminal, inside an orange ASCII frame. */
+    .sheet-box {
+      width: min(808px, 100%);
+      padding: 1.2em 2ch;
+      animation: lightUp .9s ease-out both;
+    }
+    .sheet-box > .frame:not(.frame-shadow) {
+      color: var(--orange);
+      text-shadow: 0 0 6px rgba(255, 140, 40, .55), 0 0 16px rgba(255, 100, 15, .25);
+    }
     .sheet {
-      width: min(760px, 100%);
       padding: clamp(20px, 5vw, 52px);
       background: #FDFCFF;
-      border-radius: 2px;
       box-shadow:
-        0 0 0 1px rgba(255, 182, 92, .2),
         0 40px 140px -30px rgba(255, 140, 40, .3),
         0 0 220px rgba(255, 95, 12, .12);
-      animation: lightUp .9s ease-out both;
     }
     @keyframes lightUp {
       from { opacity: 0; transform: translateY(8px); }
@@ -50,10 +55,10 @@
     .fallback { margin: 0; font-size: 14px; color: var(--charcoal); }
     .fallback a { color: var(--mid-purple); }
 
-    .screen .prompt { width: min(760px, 100%); }
+    .screen .prompt { width: min(808px, 100%); }
 
     @media (prefers-reduced-motion: reduce) {
-      .sheet { animation: none; }
+      .sheet-box { animation: none; }
     }
   </style>
 </head>
@@ -62,44 +67,45 @@
 
   <div class="term">
     <div class="bar" aria-hidden="true">
-      <span class="dots"><i></i><i></i><i></i></span>
-      <span class="title">sic &mdash; ~/pilot-2027 &mdash; apply</span>
+      <span class="dots">o o o</span>
+      <span class="title">sic -- ~/pilot-2027 -- apply</span>
       <span></span>
+      <span data-rule></span>
     </div>
 
     <main class="screen">
       <h1 class="sr-only">Apply to the founder pilot</h1>
       <div class="turn" aria-hidden="true"><span class="ps">&gt;</span> /apply</div>
 
-      <div class="sheet">
-        <!-- Tally form for the SIC x Keshif founder pilot. Edit it at https://tally.so/forms/Dq157E/edit;
-             changes show here once they're published in Tally. -->
-        <iframe id="tally" title="SIC founder pilot application" loading="eager" height="900"></iframe>
-        <noscript>
-          <p class="fallback">The form needs JavaScript. <a href="https://tally.so/r/Dq157E">Open the application on Tally</a>.</p>
-        </noscript>
+      <div class="sheet-box" data-frame="shadow">
+        <div class="sheet">
+          <!-- Tally form for the SIC x Keshif founder pilot. Edit it at https://tally.so/forms/Dq157E/edit;
+               changes show here once they're published in Tally. -->
+          <iframe id="tally" title="SIC founder pilot application" loading="eager" height="900"></iframe>
+          <noscript>
+            <p class="fallback">The form needs JavaScript. <a href="https://tally.so/r/Dq157E">Open the application on Tally</a>.</p>
+          </noscript>
+        </div>
       </div>
 
       <div id="log" role="log" aria-live="polite"></div>
-      <form class="prompt" id="prompt" autocomplete="off">
+      <form class="prompt" id="prompt" autocomplete="off" data-frame>
         <span class="ps" aria-hidden="true">&gt;</span>
         <input id="in" name="cmd" type="text" spellcheck="false" autocapitalize="off"
                aria-label="Type a command, like /home or /help">
       </form>
-      <div class="hint">
-        <a href="index.html">/home</a> &middot; <a href="info.html">/info</a> &middot;
-        <a href="mailto:james@startupincubatorsd.com">/contact</a> &middot; /help
-      </div>
+      <div class="hint"><a class="btn" href="index.html">[<span class="in">/home</span>]</a> <a class="btn" href="info.html">[<span class="in">/info</span>]</a> <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in">/contact</span>]</a> <button class="btn" type="button" data-cmd="/help">[<span class="in">/help</span>]</button></div>
     </main>
   </div>
 
   <footer>
-    <a href="index.html">&copy; 2026 Startup Incubator Club</a>
+    <span data-rule></span>
+    <a class="btn" href="index.html"><span class="in">(c) 2026 Startup Incubator Club</span></a>
     <nav class="links" aria-label="Footer">
-      <a href="mailto:james@startupincubatorsd.com">Contact</a>
-      <a href="info.html">Info</a>
+      <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in"> Contact </span>]</a>
+      <a class="btn" href="info.html">[<span class="in"> Info </span>]</a>
       <!-- Local dashboard for now; becomes https://dashboard.startupincubatorsd.com/login after deploy -->
-      <a href="http://localhost:3000/login">Log in</a>
+      <a class="btn" href="http://localhost:3000/login">[<span class="in"> Log in </span>]</a>
     </nav>
   </footer>
 

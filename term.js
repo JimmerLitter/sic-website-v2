@@ -55,24 +55,104 @@
       "/clear": () => { log.textContent = ""; },
     }, opts.commands || {});
 
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (busy) return;
-      const raw = input.value.trim();
-      input.value = "";
-      if (!raw) return;
+    function run(raw) {
+      if (busy || !raw) return;
       const cmd = (raw.startsWith("/") ? raw : "/" + raw).toLowerCase().split(/\s+/)[0];
       line("turn", raw);
       if (commands[cmd]) commands[cmd]();
       else say("unknown command: " + raw, "try /help");
       if (opts.afterCommand) opts.afterCommand(cmd);
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const raw = input.value.trim();
+      input.value = "";
+      run(raw);
+    });
+
+    // Buttons like [/help] run their command as if it were typed.
+    document.querySelectorAll("button[data-cmd]").forEach((b) => {
+      b.addEventListener("click", () => run(b.dataset.cmd));
     });
 
     return {
       say,
       line,
       input,
+      run,
       setBusy(v) { busy = v; },
     };
   };
+
+  // ---- ASCII drawing ----
+  // Boxes (data-frame) and rules (data-rule) are drawn in characters, sized to their
+  // element in whole characters and redrawn whenever it changes size.
+  const widths = new Map();
+  function charWidth(el) {
+    const cs = getComputedStyle(el);
+    const key = cs.fontSize + "|" + cs.fontFamily + "|" + cs.fontWeight;
+    if (!widths.has(key)) {
+      const probe = document.createElement("span");
+      probe.textContent = "0".repeat(100);
+      probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;font:inherit";
+      el.append(probe);
+      widths.set(key, probe.getBoundingClientRect().width / 100);
+      probe.remove();
+    }
+    return widths.get(key);
+  }
+
+  const redraws = [];
+  function watch(el, draw) {
+    redraws.push(draw);
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(el);
+    else addEventListener("resize", draw);
+    draw();
+  }
+
+  // +-----+
+  // |     |   data-frame="shadow" adds a drop shadow one row down, one column right.
+  // +-----+
+  function frame(host) {
+    const box = document.createElement("pre");
+    box.className = "frame";
+    box.setAttribute("aria-hidden", "true");
+    host.prepend(box);
+    let shade = null;
+    if (host.dataset.frame === "shadow") {
+      shade = document.createElement("pre");
+      shade.className = "frame frame-shadow";
+      shade.setAttribute("aria-hidden", "true");
+      host.prepend(shade);
+    }
+    watch(host, () => {
+      const cw = charWidth(box);
+      const lh = parseFloat(getComputedStyle(box).lineHeight);
+      const cols = Math.max(2, Math.floor(host.offsetWidth / cw));
+      const rows = Math.max(2, Math.round(host.offsetHeight / lh));
+      const edge = "+" + "-".repeat(cols - 2) + "+";
+      const side = "|" + " ".repeat(cols - 2) + "|";
+      box.textContent = [edge, ...Array(rows - 2).fill(side), edge].join("\n");
+      if (shade) {
+        const blank = " ".repeat(cols);
+        const lines = [blank];
+        for (let r = 1; r < rows; r++) lines.push(blank + ":");
+        lines.push(" " + ":".repeat(cols));
+        shade.textContent = lines.join("\n");
+      }
+    });
+  }
+
+  // -------- a full-width dashed line
+  function rule(el) {
+    el.setAttribute("aria-hidden", "true");
+    watch(el, () => { el.textContent = "-".repeat(Math.floor(el.offsetWidth / charWidth(el))); });
+  }
+
+  document.querySelectorAll("[data-frame]").forEach(frame);
+  document.querySelectorAll("[data-rule]").forEach(rule);
+  // Character widths change once the web font arrives: measure again and redraw.
+  if (document.fonts) document.fonts.ready.then(() => { widths.clear(); redraws.forEach((d) => d()); });
 })();

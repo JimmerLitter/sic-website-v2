@@ -136,9 +136,10 @@
 
   <div class="term">
     <div class="bar" aria-hidden="true">
-      <span class="dots"><i></i><i></i><i></i></span>
-      <span class="title">sic &mdash; ~ &mdash; home</span>
+      <span class="dots">o o o</span>
+      <span class="title">sic -- ~ -- home</span>
       <span></span>
+      <span data-rule></span>
     </div>
 
     <main class="screen home">
@@ -165,25 +166,23 @@
       </div>
 
       <div id="log" role="log" aria-live="polite"></div>
-      <form class="prompt" id="prompt" autocomplete="off">
+      <form class="prompt" id="prompt" autocomplete="off" data-frame>
         <span class="ps" aria-hidden="true">&gt;</span>
         <input id="in" name="cmd" type="text" spellcheck="false" autocapitalize="off"
                aria-label="Type a command, like /apply or /help">
       </form>
-      <div class="hint">
-        <a href="apply.html">/apply</a> &middot; <a href="info.html">/info</a> &middot;
-        <a href="mailto:james@startupincubatorsd.com">/contact</a> &middot; /help
-      </div>
+      <div class="hint"><a class="btn" href="apply.html">[<span class="in">/apply</span>]</a> <a class="btn" href="info.html">[<span class="in">/info</span>]</a> <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in">/contact</span>]</a> <button class="btn" type="button" data-cmd="/help">[<span class="in">/help</span>]</button></div>
     </main>
   </div>
 
   <footer>
-    <span>&copy; 2026 Startup Incubator Club</span>
+    <span data-rule></span>
+    <span>(c) 2026 Startup Incubator Club</span>
     <nav class="links" aria-label="Footer">
-      <a href="mailto:james@startupincubatorsd.com">Contact</a>
-      <a href="info.html">Info</a>
+      <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in"> Contact </span>]</a>
+      <a class="btn" href="info.html">[<span class="in"> Info </span>]</a>
       <!-- Local dashboard for now; becomes https://dashboard.startupincubatorsd.com/login after deploy -->
-      <a href="http://localhost:3000/login">Log in</a>
+      <a class="btn" href="http://localhost:3000/login">[<span class="in"> Log in </span>]</a>
     </nav>
   </footer>
 
