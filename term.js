@@ -20,8 +20,9 @@
     "/mission": ["mission: coming soon."],
     "/partners": ["partners: coming soon."],
     "/history": ["history: coming soon."],
-    "/talent": ["talent: coming soon."],
   };
+  // Where /talent goes: the job board. Empty prints "coming soon." instead.
+  const TALENT_URL = "";
 
   window.SICTerm = function (opts) {
     const here = opts.page; // "/home", "/info" or "/apply"
@@ -64,6 +65,7 @@
       "/contact": () => go(CONTACT),
       "/goal": () => say("don't stop until you've escaped."),
       "/clear": () => { log.textContent = ""; },
+      "/talent": () => (TALENT_URL ? go(TALENT_URL) : say("talent: coming soon.")),
     }, Object.fromEntries(Object.entries(TEXT).map(([cmd, lines]) => [cmd, () => say(...lines)])), opts.commands || {});
 
     function run(raw) {
