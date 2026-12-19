@@ -170,9 +170,9 @@
       <form class="prompt" id="prompt" autocomplete="off" data-frame>
         <span class="ps" aria-hidden="true">&gt;</span>
         <input id="in" name="cmd" type="text" spellcheck="false" autocapitalize="off"
-               aria-label="Type a command, like /apply or /help">
+               aria-label="Type /info">
       </form>
-      <div class="hint"><a class="btn" href="index.html" aria-current="page">[<span class="in">/home</span>]</a> <a class="btn" href="info.html">[<span class="in">/info</span>]</a> <a class="btn" href="apply.html">[<span class="in">/apply</span>]</a> <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in">/contact</span>]</a> <button class="btn" type="button" data-cmd="/help">[<span class="in">/help</span>]</button></div>
+      <div class="hint"><a class="btn" href="info.html">[<span class="in">/info</span>]</a></div>
     </main>
   </div>
 
@@ -202,6 +202,7 @@
     SICTerm({
       page: "/home",
       maxLines: 12,
+      only: ["/info"], // the home prompt leads to /info; /help and the rest live there
       afterCommand() { fitBulb(); log.scrollTop = log.scrollHeight; },
     });
 

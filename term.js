@@ -1,16 +1,27 @@
 // The prompt every page shares: type a command, get output, go places.
-// Each page calls SICTerm({ page }) and can add or override commands.
+// Each page calls SICTerm({ page }) and can add or override commands, or allow `only` some.
 (function () {
   const PAGES = { "/home": "index.html", "/info": "info.html", "/apply": "apply.html" };
   const CONTACT = "mailto:james@startupincubatorsd.com";
   const HELP = [
     "/apply     apply to the pilot",
     "/info      what the program is",
+    "/mission   what we're for",
+    "/partners  who we work with",
+    "/history   how SIC started",
+    "/talent    work at a startup",
     "/home      back to the light",
     "/contact   email us",
     "/goal      the rule",
     "/clear     clear the screen",
   ];
+  // What these commands print, one string per line. Placeholders until the real text is in.
+  const TEXT = {
+    "/mission": ["mission: coming soon."],
+    "/partners": ["partners: coming soon."],
+    "/history": ["history: coming soon."],
+    "/talent": ["talent: coming soon."],
+  };
 
   window.SICTerm = function (opts) {
     const here = opts.page; // "/home", "/info" or "/apply"
@@ -45,7 +56,7 @@
     const open = (cmd) => () => (cmd === here ? say("you're already here.") : go(PAGES[cmd] + location.search));
 
     const commands = Object.assign({
-      "/help": () => say(...HELP),
+      "/help": () => say(HELP.join("\n")), // one block, so the list stays tight
       "/home": open("/home"),
       "/exit": open("/home"),
       "/info": open("/info"),
@@ -53,13 +64,15 @@
       "/contact": () => go(CONTACT),
       "/goal": () => say("don't stop until you've escaped."),
       "/clear": () => { log.textContent = ""; },
-    }, opts.commands || {});
+    }, Object.fromEntries(Object.entries(TEXT).map(([cmd, lines]) => [cmd, () => say(...lines)])), opts.commands || {});
 
     function run(raw) {
       if (busy || !raw) return;
       const cmd = (raw.startsWith("/") ? raw : "/" + raw).toLowerCase().split(/\s+/)[0];
       line("turn", raw);
-      if (commands[cmd]) commands[cmd]();
+      // A page can limit its prompt to a few commands (home only takes /info).
+      if (opts.only && !opts.only.includes(cmd)) say("type " + opts.only.join(" or ") + " to start.");
+      else if (commands[cmd]) commands[cmd]();
       else say("unknown command: " + raw, "try /help");
       if (opts.afterCommand) opts.afterCommand(cmd);
     }
