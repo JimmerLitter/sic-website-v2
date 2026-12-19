@@ -171,4 +171,4 @@ footer {
   font-size: 12px;
   color: rgba(241, 236, 255, .45);
 }
-.links { display: flex; gap: 1ch; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 1ch; } /* wraps on narrow phones instead of overflowing */
