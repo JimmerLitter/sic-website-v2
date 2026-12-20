@@ -4,24 +4,43 @@
   const PAGES = { "/home": "index.html", "/info": "info.html", "/apply": "apply.html" };
   const CONTACT = "mailto:james@startupincubatorsd.com";
   const HELP = [
-    "/apply     apply to the pilot",
-    "/info      what the program is",
-    "/mission   what we're for",
-    "/partners  who we work with",
-    "/history   how SIC started",
-    "/talent    work at a startup",
-    "/home      back to the light",
-    "/contact   email us",
-    "/goal      the rule",
-    "/clear     clear the screen",
+    "/apply        apply to the pilot",
+    "/info         what the program is",
+    "/mission      what we're for",
+    "/connections  who we work with",
+    "/history      how SIC started",
+    "/talent       work at a startup",
+    "/home         back to the light",
+    "/contact      email us",
+    "/goal         the rule",
+    "/clear        clear the screen",
   ];
-  // What these commands print, one string per line. Placeholders until the real text is in.
+  // What these commands print. Each string is its own output line (long ones wrap).
+  // A list of [label, text] pairs prints as two columns; text that wraps stays in its column.
   const TEXT = {
-    "/mission": ["mission: coming soon."],
-    "/partners": ["partners: coming soon."],
-    "/history": ["history: coming soon."],
+    "/mission": [
+      "Our mission is to make San Diego the startup hub it should be. That means getting investors and builders to pay attention to San Diego. Right now we do it two ways: getting UCSD students jobs at top startups, and getting UCSD student founders funded.",
+    ],
+    "/connections": [
+      "We work with 4 groups:",
+      [
+        ["credits:", "Exa, PostHog, LiveKit, Deepgram"],
+        ["speakers:", "YPO, EvoNexus, TiE"],
+        ["VCs:", "Keshif Ventures, Harpoon Ventures, Entrepreneur First, Mucker Capital, and more"],
+        ["hiring:", "startups that hire SIC students (see /talent)"],
+      ],
+    ],
+    "/history": [
+      "SIC started in winter quarter 2026 as an informal group of UCSD founders building ambitious startups. In spring 2026 it became a formal cohort: a lightweight, YC-style program.",
+      "Along the way we ran 3 hackathons for founders, led a campaign to save our campus makerspace from funding cuts, and introduced promising founders to the VC firms we work with.",
+      "So far, 5 founders in our network have raised pre-seed checks with SIC's help, $1M in total.",
+    ],
+    "/talent": [
+      "We place students in internships at dozens of startups.",
+      "How it works: you do a work trial and an interview with the SIC team. If it goes well, we send your profile to our partner startups and look for a match.",
+    ],
   };
-  // Where /talent goes: the job board. Empty prints "coming soon." instead.
+  // The job board, linked under /talent. Empty prints "job board: coming soon." instead.
   const TALENT_URL = "";
 
   window.SICTerm = function (opts) {
@@ -33,6 +52,10 @@
     let busy = false;
 
     // Output goes in with textContent only: what people type is never treated as HTML.
+    function add(el) {
+      log.append(el);
+      while (log.children.length > maxLines) log.firstElementChild.remove();
+    }
     function line(cls, text) {
       const el = document.createElement("div");
       el.className = cls;
@@ -44,10 +67,22 @@
       } else {
         el.textContent = text;
       }
-      log.append(el);
-      while (log.children.length > maxLines) log.firstElementChild.remove();
+      add(el);
     }
-    const say = (...lines) => lines.forEach((t) => line("sys", t));
+    // [label, text] pairs as two columns.
+    function rows(pairs) {
+      const el = document.createElement("div");
+      el.className = "sys rows";
+      pairs.forEach(([label, text]) => {
+        const a = document.createElement("span");
+        const b = document.createElement("span");
+        a.textContent = label;
+        b.textContent = text;
+        el.append(a, b);
+      });
+      add(el);
+    }
+    const say = (...lines) => lines.forEach((t) => (Array.isArray(t) ? rows(t) : line("sys", t)));
 
     function go(url) {
       say("opening " + url.replace(/^mailto:/, "").replace(/\?.*$/, "") + " ...");
@@ -65,8 +100,20 @@
       "/contact": () => go(CONTACT),
       "/goal": () => say("don't stop until you've escaped."),
       "/clear": () => { log.textContent = ""; },
-      "/talent": () => (TALENT_URL ? go(TALENT_URL) : say("talent: coming soon.")),
-    }, Object.fromEntries(Object.entries(TEXT).map(([cmd, lines]) => [cmd, () => say(...lines)])), opts.commands || {});
+    }, Object.fromEntries(Object.entries(TEXT).map(([cmd, lines]) => [cmd, () => say(...lines)])), {
+      "/talent": () => {
+        say(...TEXT["/talent"]);
+        if (!TALENT_URL) return say("job board: coming soon.");
+        // A real link, built with textContent like everything else.
+        line("sys", "job board: ");
+        const a = document.createElement("a");
+        a.href = TALENT_URL;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = TALENT_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
+        log.lastElementChild.append(a);
+      },
+    }, opts.commands || {});
 
     function run(raw) {
       if (busy || !raw) return;
