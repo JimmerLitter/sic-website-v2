@@ -21,6 +21,7 @@ The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program
 ## Common changes
 
 - **Text for `/mission`, `/connections`, `/history`, `/talent`:** edit `TEXT` near the top of `term.js`. Each string is its own output line. A list of `[label, text]` pairs (like the `/connections` list) prints as two columns, and text that wraps stays in its column.
+- **How replies look:** on the info page every reply streams in and glows like the /info paragraph (`onOutput` in `info.html` turns each reply's words into bulbs). Home and apply show plain dim text.
 - **The job board link:** set `TALENT_URL` in `term.js`. `/talent` prints its text, then links to it. While it's empty, the last line reads "job board: coming soon.".
 - **A new command:** add it to `commands` in `SICTerm` (or to `TEXT` if it only prints), and add a line to `HELP`. Lines in `HELP` are padded so the descriptions line up.
 - **The /info paragraph:** edit the text inside `<p id="copy">` in `info.html`. Keep `<span data-max=".38">I think</span>` (a dim bulb) and `<span data-hot>I know.</span>` (the brightest one). The script wraps every word in a span itself, so don't add any.

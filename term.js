@@ -69,20 +69,38 @@
       }
       add(el);
     }
-    // [label, text] pairs as two columns.
-    function rows(pairs) {
+    // One reply per say(): a string is a paragraph, a list of [label, text] pairs is two
+    // columns, and { label, link } is a link. A page can restyle replies with onOutput.
+    function piece(item) {
       const el = document.createElement("div");
-      el.className = "sys rows";
-      pairs.forEach(([label, text]) => {
-        const a = document.createElement("span");
-        const b = document.createElement("span");
-        a.textContent = label;
-        b.textContent = text;
-        el.append(a, b);
-      });
-      add(el);
+      if (typeof item === "string") {
+        el.textContent = item; // first: every string has an old built-in .link() method
+      } else if (Array.isArray(item)) {
+        el.className = "rows";
+        item.forEach(([label, text]) => {
+          const a = document.createElement("span");
+          const b = document.createElement("span");
+          a.textContent = label;
+          b.textContent = text;
+          el.append(a, b);
+        });
+      } else {
+        const a = document.createElement("a");
+        a.href = item.link;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = item.link.replace(/^https?:\/\//, "").replace(/\/$/, "");
+        el.append(item.label || "", a);
+      }
+      return el;
     }
-    const say = (...lines) => lines.forEach((t) => (Array.isArray(t) ? rows(t) : line("sys", t)));
+    function say(...items) {
+      const el = document.createElement("div");
+      el.className = "sys";
+      items.forEach((item) => el.append(piece(item)));
+      add(el);
+      if (opts.onOutput) opts.onOutput(el);
+    }
 
     function go(url) {
       say("opening " + url.replace(/^mailto:/, "").replace(/\?.*$/, "") + " ...");
@@ -101,18 +119,8 @@
       "/goal": () => say("don't stop until you've escaped."),
       "/clear": () => { log.textContent = ""; },
     }, Object.fromEntries(Object.entries(TEXT).map(([cmd, lines]) => [cmd, () => say(...lines)])), {
-      "/talent": () => {
-        say(...TEXT["/talent"]);
-        if (!TALENT_URL) return say("job board: coming soon.");
-        // A real link, built with textContent like everything else.
-        line("sys", "job board: ");
-        const a = document.createElement("a");
-        a.href = TALENT_URL;
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.textContent = TALENT_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
-        log.lastElementChild.append(a);
-      },
+      "/talent": () => say(...TEXT["/talent"],
+        TALENT_URL ? { label: "job board: ", link: TALENT_URL } : "job board: coming soon."),
     }, opts.commands || {});
 
     function run(raw) {

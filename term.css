@@ -125,6 +125,7 @@ button.btn { padding: 0; background: none; border: 0; font: inherit; cursor: poi
 .turn { color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; }
 .turn .ps { color: var(--faint); }
 .sys { color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 1.6em; }
+.sys > * + * { margin-top: 6px; } /* paragraphs within one reply */
 .sys a { color: var(--orange); text-underline-offset: 3px; } /* the /talent job board link */
 .rows { display: grid; grid-template-columns: max-content 1fr; column-gap: 2ch; } /* label | text */
 #log { display: flex; flex-direction: column; gap: 6px; }

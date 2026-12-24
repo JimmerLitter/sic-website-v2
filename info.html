@@ -75,6 +75,12 @@
     .w.hot { font-weight: 400; } /* a thicker cathode */
     .copy [data-max], .copy [data-hot] { white-space: nowrap; } /* "I think" / "I know." never split */
 
+    /* Command replies are tubes too, laid out like the /info reply. */
+    #log { gap: 22px; }
+    #log .copy { white-space: pre-wrap; overflow-wrap: break-word; } /* keeps /help's columns */
+    #log .copy > * + * { margin-top: .5em; }
+    #log .copy a { color: inherit; text-decoration-color: rgba(255, 140, 40, .55); text-underline-offset: 4px; }
+
     .prompt { margin-top: 6px; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -149,30 +155,44 @@
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = document.getElementById("light");
     const ctx = canvas.getContext("2d");
-    const words = [];
+    const words = [];     // every bulb on screen: the /info reply and each command reply
+    const infoWords = []; // just the /info reply
 
     // Wrap every word in a span. No two bulbs are quite the same brightness.
     // data-max caps a phrase (a weak bulb), data-hot makes it the brightest.
-    (function wrap(el, max, hot) {
-      for (const node of [...el.childNodes]) {
-        if (node.nodeType === Node.TEXT_NODE) {
-          const frag = document.createDocumentFragment();
-          for (const tok of node.textContent.split(/(\s+)/)) {
-            if (!tok) continue;
-            if (/^\s+$/.test(tok)) { frag.append(tok); continue; }
-            const span = document.createElement("span");
-            span.className = hot ? "w hot" : "w";
-            span.textContent = tok;
-            const own = hot ? HOT_MAX : max * (0.9 + Math.random() * 0.07);
-            words.push({ el: span, max: own, hot, power: 0, temp: 0, gx: 0, gy: 0 });
-            frag.append(span);
+    function wrapWords(root, list) {
+      (function wrap(el, max, hot) {
+        for (const node of [...el.childNodes]) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            const frag = document.createDocumentFragment();
+            for (const tok of node.textContent.split(/(\s+)/)) {
+              if (!tok) continue;
+              if (/^\s+$/.test(tok)) { frag.append(tok); continue; }
+              const span = document.createElement("span");
+              span.className = hot ? "w hot" : "w";
+              span.textContent = tok;
+              const own = hot ? HOT_MAX : max * (0.9 + Math.random() * 0.07);
+              list.push({ el: span, max: own, hot, power: 0, temp: 0, gx: 0, gy: 0 });
+              frag.append(span);
+            }
+            node.replaceWith(frag);
+          } else if (node.nodeType === Node.ELEMENT_NODE) {
+            wrap(node, node.dataset.max ? +node.dataset.max : max, hot || node.hasAttribute("data-hot"));
           }
-          node.replaceWith(frag);
-        } else if (node.nodeType === Node.ELEMENT_NODE) {
-          wrap(node, node.dataset.max ? +node.dataset.max : max, hot || node.hasAttribute("data-hot"));
         }
-      }
-    })(document.getElementById("copy"), 1, false);
+      })(root, 1, false);
+      words.push(...list);
+    }
+    wrapWords(document.getElementById("copy"), infoWords);
+
+    // Replies pushed off the top or wiped by /clear take their bulbs with them.
+    function pruneWords() {
+      for (let i = words.length - 1; i >= 0; i--) if (!words[i].el.isConnected) words.splice(i, 1);
+    }
+    // Stop what these bulbs were doing, and leave the rest alone.
+    function cancelAnims(list) {
+      for (let k = anims.length - 1; k >= 0; k--) if (list.includes(anims[k].w)) anims.splice(k, 1);
+    }
 
     // Nixie glow by power: dull unlit wire, a dim red-orange strike, then neon orange.
     const HEAT = [
@@ -361,42 +381,68 @@
         "/info": () => {
           if (reduce) return term.say("you're looking at it.");
           transcript.scrollTop = ask.offsetTop; // bring the reply back into view
-          // Cool every bulb, then light them again.
-          anims.length = 0;
+          // Cool the /info bulbs, then light them again.
+          cancelAnims(infoWords);
           clearTimeout(stutterTimer);
-          words.forEach((w) => anims.push({ w, t0: performance.now(), pattern: OFF }));
+          infoWords.forEach((w) => anims.push({ w, t0: performance.now(), pattern: OFF }));
           run();
           term.setBusy(true);
-          setTimeout(() => stream(), 700);
+          setTimeout(() => stream(infoWords, reply), 700);
         },
       },
+      // Every other reply gets the /info treatment: a status dot, then a paragraph of bulbs.
+      onOutput(el) {
+        const body = document.createElement("div");
+        body.className = "copy";
+        body.append(...el.childNodes);
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.setAttribute("aria-hidden", "true");
+        dot.textContent = "*";
+        el.className = "reply";
+        el.append(dot, body);
+        const list = [];
+        wrapWords(body, list);
+        if (reduce) {
+          list.forEach((w) => { w.power = w.temp = w.max; paint(w); });
+          el.classList.add("done");
+        } else {
+          stream(list, el);
+        }
+      },
       afterCommand(cmd) {
-        if (cmd !== "/info") transcript.scrollTop = transcript.scrollHeight; // newest output above the prompt
+        pruneWords();
+        if (cmd !== "/info") {
+          // Show the newest reply from its start; if it all fits, it just sits above the prompt.
+          const turns = log.querySelectorAll(".turn");
+          transcript.scrollTop = turns.length ? turns[turns.length - 1].offsetTop : transcript.scrollHeight;
+        }
         redrawSoon();
       },
     });
     const input = term.input;
+    const log = document.getElementById("log");
 
-    // Stream the reply: the words light one after another, like an answer coming in.
-    function stream(onDone) {
+    // Stream a reply: the words light one after another, like an answer coming in.
+    function stream(list, el, onDone) {
       term.setBusy(true);
-      reply.classList.remove("done");
-      reply.classList.add("streaming");
-      anims.length = 0;
+      el.classList.remove("done");
+      el.classList.add("streaming");
+      cancelAnims(list);
       const t0 = performance.now() + 250;
-      words.forEach((w, i) => anims.push({
+      list.forEach((w, i) => anims.push({
         w,
         t0: t0 + i * GAP_MS + (Math.random() - 0.5) * 40,
         pattern: Math.random() < 0.2 ? SPUTTER : WARM_UP,
       }));
       run();
       setTimeout(() => {
-        reply.classList.remove("streaming");
-        reply.classList.add("done");
+        el.classList.remove("streaming");
+        el.classList.add("done");
         term.setBusy(false);
         idleStutter();
         if (onDone) onDone();
-      }, 250 + words.length * GAP_MS + 400);
+      }, 250 + list.length * GAP_MS + 400);
     }
 
     // The first command types itself.
@@ -416,7 +462,7 @@
           ask.hidden = false;
           reply.hidden = false;
           measure();
-          stream(() => { if (finePointer) input.focus({ preventScroll: true }); });
+          stream(infoWords, reply, () => { if (finePointer) input.focus({ preventScroll: true }); });
         }, 380);
       };
       setTimeout(step, 600);
