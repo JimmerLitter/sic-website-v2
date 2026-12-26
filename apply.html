@@ -117,7 +117,8 @@
     // form's hidden fields (scout, lead), then add the embed options on top.
     const src = new URL("https://tally.so/embed/" + TALLY_FORM_ID);
     new URLSearchParams(location.search).forEach((v, k) => src.searchParams.append(k, v));
-    const opts = { alignLeft: "1", hideTitle: "1", transparentBackground: "1", dynamicHeight: "1" };
+    // The form's own title ("/goal", set in Tally) shows at the top of the form.
+    const opts = { alignLeft: "1", transparentBackground: "1", dynamicHeight: "1" };
     Object.entries(opts).forEach(([k, v]) => src.searchParams.set(k, v));
 
     // Load Tally's script first so it's listening when the form says it's ready;

@@ -15,7 +15,7 @@ The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program
 | --- | --- |
 | `index.html` | Home. A small 3D renderer draws a light bulb in ASCII characters, then types the `/goal` banner and shows the Apply button and tagline. Its prompt accepts only `/info`. |
 | `info.html` | Program info. The paragraph in `#copy` "streams" in word by word, and each word glows like a nixie tube. A blurred `<canvas id="light">` paints the glow behind it. |
-| `apply.html` | The application: an embedded Tally form (`Dq157E`) inside an ASCII frame. |
+| `apply.html` | The application: an embedded Tally form (`Dq157E`) inside an ASCII frame. The form's title ("/goal") comes from Tally. |
 | `term.js` | Shared by all three pages: the command prompt (`SICTerm`), the `/help` list, the command text, and the ASCII boxes and rules. |
 | `term.css` | Shared look: colours, title bar, prompt, output lines, footer. |
 | `api/tally-confirm.js` | Emails each applicant a confirmation when Tally reports a completed application. |
@@ -23,7 +23,7 @@ The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program
 
 ## Applicant confirmation email
 
-The form's webhook in Tally (Integrations, Webhooks) posts every completed application to `https://startupincubatorsd.com/api/tally-confirm`, signed with a signing secret. The function checks the `Tally-Signature` header, takes the address from the question labelled "UCSD email" (the form also asks for reference emails, which must never get it; if that label changes, it falls back to the first email question), and sends one short plain-text email through Resend from `apply@startupincubatorsd.com`, with replies going to james@. A Resend idempotency key stops Tally's retries from sending it twice.
+The form's webhook in Tally (Integrations, Webhooks) posts every completed application to `https://startupincubatorsd.com/api/tally-confirm`, signed with a signing secret. The function checks the `Tally-Signature` header, takes the address from the question labelled "UCSD email" (the form also asks for reference emails, which must never get it; if that label changes, it falls back to the first email question), and sends one short plain-text email through Resend from `james@startupincubatorsd.com` (the thank-you page promises it comes from there), with a blind copy to james@ so he has a record. Replies land in his Gmail. A Resend idempotency key stops Tally's retries from sending it twice.
 
 - Env vars, in Vercel Production only, set by James: `RESEND_API_KEY` and `TALLY_SIGNING_SECRET`. Without them it answers 500 and sends nothing.
 - The wording, sender and reply-to are constants at the top of the file.

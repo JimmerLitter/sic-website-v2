@@ -68,9 +68,11 @@ test("emails the applicant's UCSD address, never the references", async () => {
   const { url, init, body } = calls[0];
   assert.equal(url, "https://api.resend.com/emails");
   assert.deepEqual(body.to, ["ada@ucsd.edu"]);
-  assert.equal(body.reply_to, "james@startupincubatorsd.com");
-  assert.match(body.from, /@startupincubatorsd\.com>$/);
+  assert.match(body.from, /<james@startupincubatorsd\.com>$/);
+  assert.deepEqual(body.bcc, ["james@startupincubatorsd.com"]);
+  assert.equal(body.reply_to, undefined);
   assert.match(body.text, /^Hi Ada,/);
+  assert.match(body.text, /\nJames\nStartup Incubator Club\n/);
   assert.equal(init.headers["Idempotency-Key"], "tally-sub_123");
   assert.equal(init.headers.Authorization, "Bearer re_test");
 });

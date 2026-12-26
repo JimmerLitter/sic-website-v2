@@ -10,8 +10,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 const FORM_ID = "Dq157E";
-const FROM = "Startup Incubator Club <apply@startupincubatorsd.com>";
-const REPLY_TO = "james@startupincubatorsd.com";
+// Sent as James; a blind copy of each one lands in his inbox. Replies go to him.
+const FROM = "James at SIC <james@startupincubatorsd.com>";
+const COPY_TO = "james@startupincubatorsd.com";
 const SUBJECT = "We got your SIC application";
 // The applicant's own address. The form also asks for reference emails, which
 // must never get this email, so match this label first.
@@ -56,10 +57,11 @@ function emailText(first) {
   return [
     first ? `Hi ${first},` : "Hi,",
     "",
-    "Thanks for applying to the Startup Incubator Club founder pilot. We received your application.",
+    "Thanks for applying to the Startup Incubator Club founder pilot. Your application is in.",
     "",
-    "We'll be in touch about next steps. If you have questions in the meantime, reply to this email.",
+    "I'll be in touch about next steps. If you have questions in the meantime, just reply to this email.",
     "",
+    "James",
     "Startup Incubator Club",
     "https://startupincubatorsd.com",
   ].join("\n");
@@ -101,7 +103,7 @@ export async function POST(request) {
         // Tally retries failed deliveries; Resend sends once per key (24 hours).
         "Idempotency-Key": `tally-${id}`,
       },
-      body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject: SUBJECT, text: emailText(firstName(fields)) }),
+      body: JSON.stringify({ from: FROM, to: [to], bcc: [COPY_TO], subject: SUBJECT, text: emailText(firstName(fields)) }),
       signal: AbortSignal.timeout(8000),
     });
   } catch (err) {
