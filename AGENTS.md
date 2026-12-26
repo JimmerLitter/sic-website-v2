@@ -5,7 +5,7 @@ The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program
 ## Stack and deploy
 
 - Plain static HTML, CSS and vanilla JS. No build step, no framework, no `package.json`, no dependencies. Don't add any.
-- One Vercel function, `api/tally-confirm.js`, using Node's built-ins only (see "Applicant confirmation email" below).
+- Nothing on the site sends email. Applicants' confirmation emails come from a Google Apps Script in James's Gmail; its source is `scripts/apply-confirm.gs` (see "Applicant confirmation email" below).
 - Hosted on Vercel. **Every push to `main` deploys to production** (https://sic-website-v2.vercel.app). Work on a branch and open a pull request: Vercel posts a preview link, and James merges once it looks right.
 - `vercel.json` only turns on `cleanUrls`, so `/info` serves `info.html`.
 
@@ -18,16 +18,18 @@ The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program
 | `apply.html` | The application: an embedded Tally form (`Dq157E`) inside an ASCII frame. The form's title ("/goal") comes from Tally. |
 | `term.js` | Shared by all three pages: the command prompt (`SICTerm`), the `/help` list, the command text, and the ASCII boxes and rules. |
 | `term.css` | Shared look: colours, title bar, prompt, output lines, footer. |
-| `api/tally-confirm.js` | Emails each applicant a confirmation when Tally reports a completed application. |
-| `tests/` | `node --test tests/*.test.mjs`. `.vercelignore` keeps it off the live site. |
+| `scripts/apply-confirm.gs` | Google Apps Script that emails each applicant a confirmation from james@. Runs at script.google.com, not on Vercel. |
+| `tests/` | `node --test tests/*.test.mjs`. `.vercelignore` keeps `tests/` and `scripts/` off the live site. |
 
 ## Applicant confirmation email
 
-The form's webhook in Tally (Integrations, Webhooks) posts every completed application to `https://startupincubatorsd.com/api/tally-confirm`, signed with a signing secret. The function checks the `Tally-Signature` header, takes the address from the question labelled "UCSD email" (the form also asks for reference emails, which must never get it; if that label changes, it falls back to the first email question), and sends one short plain-text email through Resend from `james@startupincubatorsd.com` (the thank-you page promises it comes from there), with a blind copy to james@ so he has a record. Replies land in his Gmail. A Resend idempotency key stops Tally's retries from sending it twice.
+Tally's webhook on the apply form (Integrations, Webhooks) posts every completed application to a Google Apps Script web app that runs in James's Google account, as james@startupincubatorsd.com. The script sends the applicant one short plain-text email from his own Gmail, so it shows in his Sent folder and replies thread normally. The thank-you page promises the email comes from james@.
 
-- Env vars, in Vercel Production only, set by James: `RESEND_API_KEY` and `TALLY_SIGNING_SECRET`. Without them it answers 500 and sends nothing.
-- The wording, sender and reply-to are constants at the top of the file.
-- Resend sends from the domain only after its DNS records are added at Namecheap. They sit on a `send.` subdomain plus a `resend._domainkey` record. Never touch the Google MX, SPF, DKIM or DMARC records.
+- It takes the address from the question labelled "UCSD email". The form also asks for reference emails, which must never get it; if that label changes, it falls back to the first email question.
+- Apps Script can't read request headers, so it can't check Tally's signature. Instead the webhook URL ends in `?key=<CONFIRM_KEY>`, and the key lives in the script's Script properties (Project Settings), never in this repo. Without `CONFIRM_KEY` it sends nothing.
+- It remembers each submission id (Script properties `sent:<id>`), so Tally's retries don't send the email twice.
+- The wording and subject are constants at the top of the file. After editing, paste the file into the Apps Script project and deploy a new version (Deploy, Manage deployments, edit, New version). The web app URL stays the same.
+- Setup: script.google.com signed in as james@, then New project. Paste the file, set `CONFIRM_KEY`, then Deploy, New deployment, Web app, with Execute as: Me and Who has access: Anyone. Authorize Gmail, then put the web app URL plus `?key=...` in Tally's webhook. Leave Tally's signing secret off.
 - Tally's own email to the form owner on each submission is separate and stays on.
 
 ## Common changes
@@ -54,7 +56,7 @@ The form's webhook in Tally (Integrations, Webhooks) posts every completed appli
 
 ## Testing a change
 
-Only the confirmation email has tests: `node --test tests/*.test.mjs` (Node 24, no install). For the pages, serve the folder (`python -m http.server 5500`, then open http://127.0.0.1:5500) and check:
+Only the confirmation script has tests: `node --test tests/*.test.mjs` (Node 24, no install; they load the `.gs` file with stand-ins for Google's services). For the pages, serve the folder (`python -m http.server 5500`, then open http://127.0.0.1:5500) and check:
 
 - These window sizes: 390×760 (phone), 375×667 (small phone), 1366×657 (short laptop) and 1280×800.
 - Home loads, the bulb lights, the banner types out, and nothing overlaps or runs off the screen. Typing `/info` opens the info page; anything else answers "type /info to start.".
