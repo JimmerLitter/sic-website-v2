@@ -18,6 +18,7 @@ function load() {
       }),
     },
     GmailApp: { sendEmail: (to, subject, body, opts) => sent.push({ to, subject, body, opts }) },
+    Session: { getEffectiveUser: () => ({ getEmail: () => "james@startupincubatorsd.com" }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     ContentService: {
       MimeType: { JSON: "json" },
@@ -62,7 +63,26 @@ test("emails the applicant's UCSD address once, never the references", () => {
   assert.equal(sent[0].to, "ada@ucsd.edu");
   assert.equal(sent[0].subject, "We got your SIC application");
   assert.match(sent[0].body, /^Hi Ada,/);
-  assert.match(sent[0].body, /\nJames\nStartup Incubator Club\n/);
+  assert.match(sent[0].body, /\nJames\nSIC\n/);
+});
+
+test("sends an HTML version, so lines don't break mid-sentence and the link reads cleanly", () => {
+  post(payload());
+  const html = sent[0].opts && sent[0].opts.htmlBody;
+  assert.ok(html, "htmlBody is set");
+  assert.match(html, /<p>Hi Ada,<\/p>/);
+  assert.match(html, /<p>I'll be in touch about next steps\. If you have questions in the meantime, just reply to this email\.<\/p>/);
+  assert.match(html, /<a href="https:\/\/startupincubatorsd\.com">startupincubatorsd\.com<\/a>/);
+  assert.match(html, /James<br>SIC<br>/);
+});
+
+test("sendTestEmail sends the same email to the account running the script, no form needed", () => {
+  gs.sendTestEmail();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, "james@startupincubatorsd.com");
+  assert.equal(sent[0].subject, "We got your SIC application");
+  assert.match(sent[0].body, /^Hi Alex,/);
+  assert.ok(sent[0].opts.htmlBody);
 });
 
 test("refuses a request without the right key", () => {
