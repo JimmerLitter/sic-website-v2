@@ -71,6 +71,23 @@ test("refuses a request without the right key", () => {
   assert.equal(sent.length, 0);
 });
 
+// Tally's webhook field won't take a "?", so the key can also be the URL's last
+// path segment: <web app URL>/<CONFIRM_KEY>. Apps Script hands that over as pathInfo.
+const postPath = (body, pathInfo) =>
+  JSON.parse(gs.doPost({ parameter: {}, pathInfo, postData: { contents: JSON.stringify(body) } }).text);
+
+test("accepts the key as the last part of the URL", () => {
+  assert.equal(postPath(payload(), KEY).result, "sent");
+  assert.equal(sent.length, 1);
+});
+
+test("refuses a wrong key in the URL path", () => {
+  assert.equal(postPath(payload(), "wrong").result, "bad key");
+  assert.equal(postPath(payload(), KEY + "/extra").result, "bad key");
+  assert.equal(postPath(payload(), "").result, "bad key");
+  assert.equal(sent.length, 0);
+});
+
 test("sends nothing until CONFIRM_KEY is set", () => {
   props.delete("CONFIRM_KEY");
   assert.equal(post(payload(), "").result, "not configured");

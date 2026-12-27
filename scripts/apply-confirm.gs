@@ -8,7 +8,7 @@
 // Setup (AGENTS.md, "Applicant confirmation email"):
 //   1. Project Settings > Script properties: CONFIRM_KEY = a long random string.
 //   2. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
-//   3. Tally webhook URL: <web app URL>?key=<CONFIRM_KEY>
+//   3. Tally webhook URL: <web app URL>/<CONFIRM_KEY>  (the URL ends .../exec/<key>)
 // Apps Script can't read request headers, so the key in the URL stands in for
 // Tally's signature check. Without CONFIRM_KEY it sends nothing.
 
@@ -23,7 +23,9 @@ function doPost(e) {
   const props = PropertiesService.getScriptProperties();
   const key = props.getProperty("CONFIRM_KEY");
   if (!key) return reply_("not configured");
-  const given = e && e.parameter && e.parameter.key;
+  // The key comes as the URL's last part (<web app URL>/<key>, Apps Script's
+  // pathInfo) because Tally's webhook field won't take "?". ?key= also works.
+  const given = (e && e.pathInfo) || (e && e.parameter && e.parameter.key);
   if (typeof given !== "string" || given !== key) return reply_("bad key");
 
   let payload;
