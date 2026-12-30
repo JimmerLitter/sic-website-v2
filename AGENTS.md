@@ -1,6 +1,6 @@
 # SIC website: notes for AI coding agents
 
-The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program info page and an application form. Read this before changing anything.
+The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program info page, an application form and a founder perks page. Read this before changing anything.
 
 ## Stack and deploy
 
@@ -16,8 +16,10 @@ The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program
 | `index.html` | Home. A small 3D renderer draws a light bulb in ASCII characters, then types the `/goal` banner and shows the Apply button and tagline. Its prompt accepts only `/info`. |
 | `info.html` | Program info. The paragraph in `#copy` "streams" in word by word, and each word glows like a nixie tube. A blurred `<canvas id="light">` paints the glow behind it. |
 | `apply.html` | The application: an embedded Tally form (`Dq157E`) inside an ASCII frame. The form's title ("/goal") comes from Tally. |
-| `term.js` | Shared by all three pages: the command prompt (`SICTerm`), the `/help` list, the command text, and the ASCII boxes and rules. |
+| `resources.html` | Founder perks: one ASCII-framed card per partner, opened by `/resources`. |
+| `term.js` | Shared by every page: the command prompt (`SICTerm`), the `/help` list, the command text, and the ASCII boxes and rules. |
 | `term.css` | Shared look: colours, title bar, prompt, output lines, footer. |
+| `favicon.svg`, `favicon.ico` | The light bulb in the browser tab, a 16x16 pixel drawing. Every page links both; keep the two files matching. |
 | `scripts/apply-confirm.gs` | Google Apps Script that emails each applicant a confirmation from james@. Runs at script.google.com, not on Vercel. |
 | `tests/` | `node --test tests/*.test.mjs`. `.vercelignore` keeps `tests/` and `scripts/` off the live site. |
 
@@ -38,13 +40,14 @@ Tally's webhook on the apply form (Integrations, Webhooks) posts every completed
 - **How replies look:** on the info page every reply streams in and glows like the /info paragraph (`onOutput` in `info.html` turns each reply's words into bulbs). Home and apply show plain dim text.
 - **The job board link:** set `TALENT_URL` in `term.js`. `/talent` prints its text, then links to it. While it's empty, the last line reads "job board: coming soon.".
 - **A new command:** add it to `commands` in `SICTerm` (or to `TEXT` if it only prints), and add a line to `HELP`. Lines in `HELP` are padded so the descriptions line up.
+- **The perks on `/resources`:** edit the cards in `resources.html`. They come from James's sheet "SIC Founder Perks and Credits"; list a partner only once its amount is confirmed there. When cards change, update the total and the company count in the intro (the total adds up each card's top dollar amount: $107,650 on 2026-12-30, leaving out ElevenLabs and LiveKit). Cards only describe the offer: James wants no links, codes or eligibility rules on them (2026-12-30), since founders get those once they're in. **Never put partner codes or private links in this repo: it's public.**
 - **The /info paragraph:** edit the text inside `<p id="copy">` in `info.html`. Keep `<span data-max=".38">I think</span>` (a dim bulb) and `<span data-hot>I know.</span>` (the brightest one). The script wraps every word in a span itself, so don't add any.
 - **The application questions:** change them in Tally, not here. The form's dark colours and mono font come from the form's theme in Tally (free plan, so there's no custom CSS).
 
 ## Rules that keep things working
 
 - **Don't change the home page's layout without asking James.** `fitBulb()` in `index.html` sizes the bulb and banner to whatever room is left. Anything added near the bulb or Apply shrinks it, and on short phones the banner overflows. The home output area (`#log`) is capped at 26vh for the same reason, which is why `/help` and the longer commands only work from the info page on.
-- **Keep the footer identical on all three pages.** The hint row under the prompt is identical on info and apply. Home's shows only `[/info]` on purpose.
+- **Keep the footer identical on every page.** The hint row under the prompt is identical on info, apply and resources. Home's shows only `[/info]` on purpose.
 - **Keep `?scout=` referrals working.** Scouts share links like `/apply?scout=name`. `term.js` adds the page's query string to the `.btn` links between pages and to typed commands like `/apply`, `index.html` adds it to the Apply button, and `apply.html` passes it into the form's hidden `scout` and `lead` fields. Test any link or navigation change with a query string attached.
 - **Put output on screen with `textContent` only**, never `innerHTML`: people type into the prompt.
 - **Let `term.js` draw ASCII boxes and rules.** Put `data-frame` (or `data-frame="shadow"`) on a box and `data-rule` on a dashed line. `term.js` sizes them in whole characters and redraws them on resize and after the font loads. Don't hand-type their width.

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resources · SIC</title>
+  <meta name="description" content="Credits and perks for Startup Incubator Club founders.">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="term.css">
+  <style>
+    /* One warm light over the page, the same orange as the bulb. */
+    .light {
+      position: fixed;
+      left: 50%;
+      top: -40vmax;
+      width: 180vmax;
+      height: 180vmax;
+      transform: translateX(-50%);
+      background: radial-gradient(circle,
+        rgba(255, 214, 160, .14) 0%,
+        rgba(255, 140, 40, .08) 14%,
+        rgba(255, 95, 12, .05) 26%,
+        rgba(140, 40, 0, .03) 36%,
+        transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .intro h1 { margin: 0; font-size: 22px; font-weight: 500; line-height: 1.3; }
+    .intro p { margin: 6px 0 0; max-width: 62ch; color: rgba(241, 236, 255, .66); }
+
+    /* One card per partner. The ASCII box around each comes from term.js (data-frame). */
+    .perks {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr));
+      gap: 18px 14px;
+      animation: lightUp .9s ease-out both;
+    }
+    .card { display: flex; flex-direction: column; padding: 1.9em 2.6ch; }
+    .card > .frame { transition: color 150ms ease; }
+    .card:hover > .frame { color: var(--orange); }
+    .card h2 { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.4; }
+    .card p { margin: 0; }
+    .card .use { font-size: 12px; color: rgba(241, 236, 255, .6); }
+    .card .offer { margin-top: 14px; font-size: 13px; line-height: 1.5; }
+    .card .offer strong {
+      display: block;
+      font-size: 23px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--orange);
+      text-shadow: 0 0 6px rgba(255, 140, 40, .45), 0 0 18px rgba(255, 100, 15, .25);
+    }
+    .card .fine { margin-top: 10px; font-size: 12px; line-height: 1.55; color: rgba(241, 236, 255, .6); }
+    @keyframes lightUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .perks { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="light" aria-hidden="true"></div>
+
+  <div class="term">
+    <div class="bar" aria-hidden="true">
+      <span class="dots">o o o</span>
+      <span class="title">sic -- ~/pilot-2027 -- resources</span>
+      <span></span>
+      <span data-rule></span>
+    </div>
+
+    <main class="screen">
+      <div class="turn" aria-hidden="true"><span class="ps">&gt;</span> /resources</div>
+
+      <div class="intro">
+        <h1>Founder perks</h1>
+        <p>Up to $107K in credits and offers from 9 companies, for founders building with SIC. Plus visa support for international students.</p>
+      </div>
+
+      <!-- What founders get, nothing else: no links, codes or eligibility rules (founders get those once they're in).
+           If you add, remove or change a card, update the total and the count above. -->
+      <ul class="perks">
+        <li class="card" data-frame>
+          <h2>PostHog</h2>
+          <p class="use">product analytics</p>
+          <p class="offer"><strong>$50,000</strong> in credits for 12 months</p>
+          <p class="fine">Plus $5,000 in Depot credits, 50% off Speakeasy for 6 months, and $1,500 off an Incident.io teams plan.</p>
+        </li>
+        <li class="card" data-frame>
+          <h2>E2B</h2>
+          <p class="use">sandboxes for AI agents</p>
+          <p class="offer"><strong>$20,000</strong> in credits, plus the Pro tier</p>
+        </li>
+        <li class="card" data-frame>
+          <h2>Neo4j</h2>
+          <p class="use">graph database</p>
+          <p class="offer"><strong>Up to $16K</strong> in Aura credits</p>
+          <p class="fine">Plus support from their graph engineers.</p>
+        </li>
+        <li class="card" data-frame>
+          <h2>MongoDB</h2>
+          <p class="use">database and vector search</p>
+          <p class="offer"><strong>$500 to $15K</strong> in credits</p>
+          <p class="fine">Plus Voyage AI tokens and a 1:1 technical advice session.</p>
+        </li>
+        <li class="card" data-frame>
+          <h2>ElevenLabs</h2>
+          <p class="use">voice agents, speech and music</p>
+          <p class="offer"><strong>12 months free</strong> with up to 33 million credits</p>
+        </li>
+        <li class="card" data-frame>
+          <h2>Deel</h2>
+          <p class="use">contractors, global hiring, visas</p>
+          <p class="offer"><strong>$5,000</strong> in credits per company</p>
+          <p class="fine">Covers O-1, L-1 and H-1B support at $500 per case. Up to 3 months of EOR free on a 12-month commitment.</p>
+        </li>
+        <li class="card" data-frame>
+          <h2>Ramp</h2>
+          <p class="use">business banking and cards</p>
+          <p class="offer"><strong>$1,000</strong> bonus once you spend $1,000 on cards or pay 3 bills</p>
+          <p class="fine">Plus $500 in Ramp Router credits and access to Ramp&#x27;s partner perks.</p>
+        </li>
+        <li class="card" data-frame>
+          <h2>LiveKit</h2>
+          <p class="use">voice and real-time AI</p>
+          <p class="offer"><strong>$500/month tier</strong> upgrade for the length of the program</p>
+        </li>
+        <li class="card" data-frame>
+          <h2>Supabase</h2>
+          <p class="use">Postgres, auth and storage</p>
+          <p class="offer"><strong>$150</strong> in credits, good for 1 year</p>
+        </li>
+      </ul>
+
+      <div id="log" role="log" aria-live="polite"></div>
+      <form class="prompt" id="prompt" autocomplete="off" data-frame>
+        <span class="ps" aria-hidden="true">&gt;</span>
+        <input id="in" name="cmd" type="text" spellcheck="false" autocapitalize="off"
+               aria-label="Type a command, like /home or /help">
+      </form>
+      <div class="hint"><a class="btn" href="index.html">[<span class="in">/home</span>]</a> <a class="btn" href="info.html">[<span class="in">/info</span>]</a> <a class="btn" href="apply.html">[<span class="in">/apply</span>]</a> <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in">/contact</span>]</a> <button class="btn" type="button" data-cmd="/help">[<span class="in">/help</span>]</button></div>
+    </main>
+  </div>
+
+  <footer>
+    <span data-rule></span>
+    <a class="btn" href="index.html"><span class="in">(c) 2026 Startup Incubator Club</span></a>
+    <nav class="links" aria-label="Footer">
+      <a class="btn" href="mailto:james@startupincubatorsd.com">[<span class="in"> Contact </span>]</a>
+      <a class="btn" href="info.html">[<span class="in"> Info </span>]</a>
+      <!-- Does nothing until the dashboard is deployed; then link it to https://dashboard.startupincubatorsd.com/login -->
+      <button class="btn" type="button">[<span class="in"> Log in </span>]</button>
+    </nav>
+  </footer>
+
+  <script src="term.js"></script>
+  <script>
+    const promptForm = document.getElementById("prompt");
+    SICTerm({
+      page: "/resources",
+      afterCommand() { promptForm.scrollIntoView({ block: "nearest" }); },
+    });
+  </script>
+</body>
+</html>
