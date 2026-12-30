@@ -20,6 +20,7 @@ The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program
 | `term.js` | Shared by every page: the command prompt (`SICTerm`), the `/help` list, the command text, and the ASCII boxes and rules. |
 | `term.css` | Shared look: colours, title bar, prompt, output lines, footer. |
 | `lamp.js` | PostHog analytics, loaded in every page's `<head>`. See "Analytics" below. |
+| `watch.js` | Sentry error reports, loaded first in every page's `<head>`. See "Errors" below. |
 | `favicon.svg`, `favicon.ico` | The light bulb in the browser tab, a 16x16 pixel drawing. Every page links both; keep the two files matching. |
 | `bulb.svg` | The same bulb without its dark tile: the link home in the title bar of every page but home. |
 | `scripts/apply-confirm.gs` | Google Apps Script that emails each applicant a confirmation from james@. Runs at script.google.com, not on Vercel. |
@@ -47,6 +48,17 @@ Tally's webhook on the apply form (Integrations, Webhooks) posts every completed
 - `?lead=` values are blanked before anything is sent. `?scout=` is kept, so visits can be counted per scout.
 - The `phc_` token is public by design (it can only send events). A PostHog personal API key (`phx_`) is a real secret and must never go in this repo.
 - Headless Chrome doesn't send `$pageleave`; check that one in a normal window.
+
+## Errors
+
+`watch.js` tells the club's Sentry (org `startup-incubator-club`, project `sic-website`) when a script on a page breaks.
+
+- **A new page needs** `<script src="watch.js"></script>` right after the viewport `<meta>`. No `defer`: it has to run before the scripts it watches.
+- Normal visits download nothing from Sentry. Its code is fetched only after something breaks, pinned to one version and checked by hash. To update it, change the version and the hash together (both are in Sentry's loader docs, "Errors-only Bundle").
+- Only the hostnames in `HOSTS` report, the same list as `lamp.js`. Add a new domain to both.
+- It sends no IP addresses, cookies or query strings, hides `?lead=` values and emails in error text, and ignores errors from browser extensions. Never add anything typed into the prompt or the form.
+- The DSN is public by design (it can only send errors). A Sentry auth token (`sntrys_` or `sntryu_`) is a real secret and must never go in this repo.
+- Page speed and visits stay in PostHog, so Sentry's tracing and replay are left out on purpose.
 
 ## Common changes
 
