@@ -67,6 +67,17 @@ body.fit .term { overflow: hidden; }
 .dots { white-space: pre; color: rgba(241, 236, 255, .2); }
 .bar .title { text-align: center; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
 
+/* The light bulb in the corner, back to home. Every page but home has it. */
+.bar.has-bulb { grid-template-columns: 80px 1fr 80px; } /* equal sides keep the title centred */
+.bar .left { display: flex; align-items: center; gap: 10px; }
+/* The padding makes it easy to tap; the margin cancels it, so the bar stays as tall as home's. */
+.bulb { flex: none; padding: 10px; margin: -15px -10px; line-height: 0; }
+.bulb img { display: block; transition: filter 150ms ease; }
+.bulb:hover img, .bulb:focus-visible img {
+  filter: brightness(1.15) drop-shadow(0 0 4px rgba(255, 140, 40, .9)) drop-shadow(0 0 12px rgba(255, 100, 15, .6));
+}
+@media (max-width: 480px) { .bar.has-bulb { grid-template-columns: auto 1fr; } .bar.has-bulb > span:empty:not([data-rule]) { display: none; } }
+
 /* ---- ASCII drawing (term.js draws these to size) ---- */
 [data-frame] { position: relative; }
 .frame {

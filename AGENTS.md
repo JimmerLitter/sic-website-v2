@@ -20,6 +20,7 @@ The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program
 | `term.js` | Shared by every page: the command prompt (`SICTerm`), the `/help` list, the command text, and the ASCII boxes and rules. |
 | `term.css` | Shared look: colours, title bar, prompt, output lines, footer. |
 | `favicon.svg`, `favicon.ico` | The light bulb in the browser tab, a 16x16 pixel drawing. Every page links both; keep the two files matching. |
+| `bulb.svg` | The same bulb without its dark tile: the link home in the title bar of every page but home. |
 | `scripts/apply-confirm.gs` | Google Apps Script that emails each applicant a confirmation from james@. Runs at script.google.com, not on Vercel. |
 | `tests/` | `node --test tests/*.test.mjs`. `.vercelignore` keeps `tests/` and `scripts/` off the live site. |
 
