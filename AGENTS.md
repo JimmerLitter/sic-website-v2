@@ -19,6 +19,7 @@ The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program
 | `resources.html` | Founder perks: one ASCII-framed card per partner, opened by `/resources`. |
 | `term.js` | Shared by every page: the command prompt (`SICTerm`), the `/help` list, the command text, and the ASCII boxes and rules. |
 | `term.css` | Shared look: colours, title bar, prompt, output lines, footer. |
+| `ph.js` | PostHog analytics, loaded in every page's `<head>`. See "Analytics" below. |
 | `favicon.svg`, `favicon.ico` | The light bulb in the browser tab, a 16x16 pixel drawing. Every page links both; keep the two files matching. |
 | `bulb.svg` | The same bulb without its dark tile: the link home in the title bar of every page but home. |
 | `scripts/apply-confirm.gs` | Google Apps Script that emails each applicant a confirmation from james@. Runs at script.google.com, not on Vercel. |
@@ -34,6 +35,17 @@ Tally's webhook on the apply form (Integrations, Webhooks) posts every completed
 - The wording and subject are constants at the top of the file. After editing, paste the file into the Apps Script project and deploy a new version (Deploy, Manage deployments, edit, New version). The web app URL stays the same.
 - Setup: script.google.com signed in as james@, then New project. Paste the file, set `CONFIRM_KEY`, then Deploy, New deployment, Web app, with Execute as: Me and Who has access: Anyone. Authorize Gmail, then put the web app URL plus `?key=...` in Tally's webhook. Leave Tally's signing secret off.
 - Tally's own email to the form owner on each submission is separate and stays on.
+
+## Analytics
+
+`ph.js` sends visits, clicks, page speed and one custom event, `application_submitted`, to the club's PostHog project (US cloud).
+
+- **A new page needs** `<script src="ph.js" defer></script>` in its `<head>`, or its visits aren't counted.
+- Only the hostnames in `HOSTS` send data, so previews, local copies and other people's deploys stay out of the numbers. Add a new domain there.
+- `application_submitted` fires when the Tally form tells the page it was sent. Never add the form's answers, or anything typed into the prompt, to an event.
+- `?lead=` values are blanked before anything is sent. `?scout=` is kept, so visits can be counted per scout.
+- The `phc_` token is public by design (it can only send events). A PostHog personal API key (`phx_`) is a real secret and must never go in this repo.
+- Headless Chrome doesn't send `$pageleave`; check that one in a normal window.
 
 ## Common changes
 
