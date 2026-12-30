@@ -18,6 +18,7 @@ The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program
 | `apply.html` | The application: an embedded Tally form (`Dq157E`) inside an ASCII frame. The form's title ("/goal") comes from Tally. |
 | `term.js` | Shared by all three pages: the command prompt (`SICTerm`), the `/help` list, the command text, and the ASCII boxes and rules. |
 | `term.css` | Shared look: colours, title bar, prompt, output lines, footer. |
+| `favicon.svg`, `favicon.ico` | The light bulb in the browser tab, a 16x16 pixel drawing. All three pages link both; keep the two files matching. |
 | `scripts/apply-confirm.gs` | Google Apps Script that emails each applicant a confirmation from james@. Runs at script.google.com, not on Vercel. |
 | `tests/` | `node --test tests/*.test.mjs`. `.vercelignore` keeps `tests/` and `scripts/` off the live site. |
 
