@@ -10,7 +10,7 @@
     "/connections  who we work with",
     "/history      how SIC started",
     "/talent       work at a startup",
-    "/resources    credits and perks for founders",
+    "/resources    benefits for founders",
     "/home         back to the light",
     "/contact      email us",
     "/goal         the rule",
