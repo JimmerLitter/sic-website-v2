@@ -16,7 +16,9 @@
   }
 
   posthog.init("phc_sHuQoKD53BnSu8gmephZkumco9ZwyhiZDtXsRG5ZxgHw", {
-    api_host: "https://us.i.posthog.com",
+    // /lamp on this site forwards to PostHog (rewrites in vercel.json), so ad blockers don't drop it.
+    api_host: "/lamp",
+    ui_host: "https://us.posthog.com",
     defaults: "2026-08-30",
     capture_performance: { web_vitals: true },
     before_send(event) {
