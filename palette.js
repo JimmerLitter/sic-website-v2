@@ -1,7 +1,11 @@
-// The panel for trying colors on the real pages. colors.js loads it only when ?colors is in the
-// address. Nothing here changes the site for anyone else: to keep a set, copy it into the list at
-// the top of term.css.
+// The panel for trying designs and colors on the real pages. colors.js loads it only when ?colors is
+// in the address. Nothing here changes the site for anyone else: to keep a set, copy it into the
+// list at the top of term.css. The lettered designs are in looks.css.
 (function () {
+  const DESIGNS = [
+    ["dark", "Current site"], ["light", "Current site, light"], ["A", "A. White"], ["B", "B. Calm dark"],
+    ["C", "C. Blue ink on white"], ["D", "D. Solid orange"], ["E", "E. Calm dark home, white inside"],
+  ];
   const NAMES = [["bg", "Background"], ["text", "Text"], ["accent", "Accent"]];
   // Its own plain colors, so a bad pick can't make the panel itself unreadable.
   const style = document.createElement("style");
@@ -9,6 +13,12 @@
     .pal { position: fixed; z-index: 50; top: 48px; right: 14px; width: 232px; padding: 10px 12px; background: #fff; color: #111;
       border: 1px solid #777; font: 12px/1.5 system-ui, sans-serif; }
     .pal summary { cursor: pointer; font-weight: 600; }
+    .pal fieldset { margin: 8px 0; padding: 0 0 8px; border: 0; border-bottom: 1px solid #ccc; }
+    .pal legend { padding: 0; }
+    .pal .design { margin: 0; padding: 4px 6px; cursor: pointer; }
+    .pal .design:hover { background: #eee; }
+    .pal .design:has(:checked) { background: #111; color: #fff; }
+    .pal .design input { width: auto; height: auto; margin: 0; accent-color: #888; }
     .pal label { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
     .pal label span { flex: 1; }
     .pal input { width: 40px; height: 26px; padding: 0; border: 1px solid #777; background: none; cursor: pointer; }
@@ -24,16 +34,36 @@
   const now = (name) => getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim().toUpperCase();
 
   const box = el("details", "", "pal");
-  box.open = true;
+  // Folded up on phones, where it would cover the page. It stays how you leave it.
+  let saved = null;
+  try { saved = sessionStorage.getItem("sic-panel"); } catch {}
+  box.open = saved ? saved === "open" : innerWidth > 700;
+  box.addEventListener("toggle", () => { try { sessionStorage.setItem("sic-panel", box.open ? "open" : "shut"); } catch {} });
   const title = el("summary");
   box.append(title);
+
+  const list = el("fieldset"), radios = {};
+  list.append(el("legend", "Arrow keys flip through them"));
+  for (const [name, label] of DESIGNS) {
+    const row = el("label", "", "design"), input = el("input");
+    input.type = "radio";
+    input.name = "design";
+    input.addEventListener("change", () => SICColors.choose(name));
+    row.append(input, el("span", label));
+    list.append(row);
+    radios[name] = input;
+  }
+  // The colors are folded away, so the panel stays short and the page stays in view.
+  const tweak = el("details");
+  tweak.append(el("summary", "Change its colors"));
+  box.append(list, tweak);
   const rows = {};
   for (const [name, label] of NAMES) {
     const row = el("label"), input = el("input"), code = el("code");
     input.type = "color";
     input.addEventListener("input", () => SICColors.try(name, input.value.toUpperCase()));
     row.append(el("span", label), code, input);
-    box.append(row);
+    tweak.append(row);
     rows[name] = { input, code };
   }
 
@@ -46,30 +76,26 @@
     return (hi + 0.05) / (lo + 0.05);
   }
   const checks = [["Text", "text", el("p")], ["Accent", "accent", el("p")]];
-  checks.forEach(([, , p]) => box.append(p));
+  checks.forEach(([, , p]) => tweak.append(p));
 
-  const copy = el("button", "Copy colors"), reset = el("button", "Reset"), other = el("button");
+  const chosen = () => DESIGNS.find(([n]) => n === (SICColors.pick || SICColors.mode));
+  const copy = el("button", "Copy colors"), reset = el("button", "Undo changes");
   copy.addEventListener("click", async () => {
-    const read = () => NAMES.map(([n]) => `${n} ${now(n)}`).join(", ");
-    const lines = [`${SICColors.mode}: ${read()}`];
-    SICColors.toggle(); // read the other mode's colors too, then come straight back
-    lines.push(`${SICColors.mode}: ${read()}`);
-    SICColors.toggle();
-    const text = lines.sort().join("\n");
+    // E is two designs: say which one this page is showing.
+    const part = SICColors.pick === "E" ? ` (${SICColors.showing === "B" ? "home" : "inside pages"})` : "";
+    const text = `${chosen()[1]}${part}: ${NAMES.map(([n]) => `${n} ${now(n)}`).join(", ")}`;
     try { await navigator.clipboard.writeText(text); copy.textContent = "Copied"; }
-    catch { prompt("Copy these:", text); }
+    catch { prompt("Copy this:", text); }
     setTimeout(() => { copy.textContent = "Copy colors"; }, 1500);
   });
   reset.addEventListener("click", SICColors.reset);
-  other.addEventListener("click", SICColors.toggle);
-  const buttons = el("div"), last = el("div");
+  const buttons = el("div");
   buttons.append(copy, reset);
-  last.append(other);
-  box.append(buttons, last);
+  tweak.append(buttons);
 
   function update() {
-    title.textContent = `Colors, ${SICColors.mode} mode`;
-    other.textContent = `Edit ${SICColors.mode === "dark" ? "light" : "dark"} mode`;
+    title.textContent = `Design: ${chosen()[1]}`;
+    radios[chosen()[0]].checked = true;
     for (const [name] of NAMES) {
       rows[name].input.value = now(name).toLowerCase();
       rows[name].code.textContent = now(name);

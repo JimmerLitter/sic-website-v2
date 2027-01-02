@@ -20,7 +20,7 @@ The Startup Incubator Club (UCSD) site: a terminal-style landing page, a program
 | `term.js` | Shared by every page: the command prompt (`SICTerm`), the `/help` list, the command text, and the ASCII boxes and rules. |
 | `term.css` | Shared look: **the list of every colour on the site, at the top**, then the title bar, prompt, output lines, footer. |
 | `colors.js` | Light and dark mode, and the `[light]` / `[dark]` button. Loaded early in every page's `<head>`. |
-| `palette.js` | The panel for trying colours, loaded only when `?colors` is in the address. |
+| `palette.js`, `looks.css` | The panel for trying designs and colours, and the lettered designs it offers (A to E). Loaded only when `?colors` is in the address. Once James picks a design, its colours move into `term.css` and `looks.css` goes. |
 | `lamp.js` | PostHog analytics, loaded in every page's `<head>`. See "Analytics" below. |
 | `watch.js` | Sentry error reports, loaded first in every page's `<head>`. See "Errors" below. |
 | `favicon.svg`, `favicon.ico` | The light bulb in the browser tab, a 16x16 pixel drawing. Every page links both; keep the two files matching. |
@@ -65,7 +65,7 @@ Tally's webhook on the apply form (Integrations, Webhooks) posts every completed
 ## Common changes
 
 - **Colours:** change them in the list at the top of `term.css`, nowhere else. Each mode has three main ones (`--bg`, `--text`, `--accent`); the quieter greys, the bulb, the glow and the /info words are worked out from them. `node --test tests/*.test.mjs` fails if a page has a colour of its own.
-- **Trying colours first:** open any page with `?colors` on the end of its address. The panel recolours every page in that browser only, and "Copy colors" gives the values to put in `term.css`.
+- **Trying colours first:** open any page with `?colors` on the end of its address. The panel switches between the designs and recolours every page, in that browser only, and "Copy colors" gives the values to put in `term.css`.
 - **Text for `/mission`, `/connections`, `/history`, `/talent`:** edit `TEXT` near the top of `term.js`. Each string is its own output line. A list of `[label, text]` pairs (like the `/connections` list) prints as two columns, and text that wraps stays in its column.
 - **How replies look:** on the info page every reply streams in and glows like the /info paragraph (`onOutput` in `info.html` turns each reply's words into bulbs). Home and apply show plain dim text.
 - **The job board link:** set `TALENT_URL` in `term.js`. `/talent` prints its text, then links to it. While it's empty, the last line reads "job board: coming soon.".
