@@ -12,7 +12,7 @@
   --on-accent: #1E1B2E;                   /* writing on top of the accent */
   --lamp: var(--accent);                  /* the color of the bulb's light */
   --glow-on: 1;                           /* letters glow: 1 yes, 0 no */
-  --form-bg: transparent;                 /* behind the application form */
+  --form-filter: none;                    /* recolors the application form, which has its own dark colors */
 
   /* Quieter shades of --text, from strongest to faintest. */
   --soft:  color-mix(in srgb, var(--text) 70%, transparent);
@@ -44,7 +44,7 @@
   --lamp: oklch(from var(--accent) .87 calc(c * 1.1) calc(h + 32)); /* paler and yellower: orange light turns pink here */
   --glow-on: 0;
   color-scheme: light;                    /* pale scrollbars */
-  --form-bg: #0B0A0F;                     /* the form's own colors (set in Tally) need a dark page */
+  --form-filter: invert(1) hue-rotate(180deg); /* swaps light and dark, then turns blue back to orange */
 
   --soft:  color-mix(in srgb, var(--text) 84%, transparent);
   --quiet: color-mix(in srgb, var(--text) 76%, transparent);

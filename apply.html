@@ -35,8 +35,8 @@
     }
 
     /* The form sits straight on the terminal, inside an orange ASCII frame. Its own
-       colours and mono font are set in Tally (Customize > Custom theme) and need a dark page, so
-       --form-bg puts a dark panel behind it in light mode. */
+       colours and mono font are set in Tally (Customize > Custom theme) and are made for a dark
+       page, so --form-filter flips them in light mode. */
     .sheet-box {
       width: 100%;
       padding: 1.2em 2ch;
@@ -46,12 +46,12 @@
       color: var(--accent);
       text-shadow: var(--halo);
     }
-    .sheet { background: var(--form-bg); padding: clamp(16px, 4vw, 40px) clamp(8px, 3vw, 32px); }
+    .sheet { padding: clamp(16px, 4vw, 40px) clamp(8px, 3vw, 32px); }
     @keyframes lightUp {
       from { opacity: 0; transform: translateY(8px); }
       to   { opacity: 1; transform: none; }
     }
-    .sheet iframe { display: block; width: 100%; border: 0; }
+    .sheet iframe { display: block; width: 100%; border: 0; filter: var(--form-filter); }
 
     .fallback { margin: 0; font-size: 14px; color: var(--text); }
     .fallback a { color: var(--accent); }

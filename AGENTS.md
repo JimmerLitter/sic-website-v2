@@ -78,7 +78,7 @@ Tally's webhook on the apply form (Integrations, Webhooks) posts every completed
 
 - **Dark is the default for everyone** and light is opt-in, because the home page is a bulb lighting a dark room. `colors.js` remembers the choice in the browser.
 - **A new page needs** `<script src="colors.js"></script>` right after `watch.js` (no `defer`, or the page flashes dark first) and `<span class="mode"></span>` on the right of its title bar.
-- **Three things don't follow the colour list:** the Tally form (its dark theme is set in Tally, so light mode puts a dark panel behind it with `--form-bg`), the tab icon, and `bulb.svg` in the title bar.
+- **Three things don't follow the colour list:** the Tally form (its dark theme is set in Tally; light mode flips it with a filter, `--form-filter`, so a photo in the form would look like a negative), the tab icon, and `bulb.svg` in the title bar.
 - **Code that draws with colours** (the `/info` words and their light) reads them with `SICColors.rgb("--name")` and repaints in `SICColors.onChange`.
 - **Don't change the home page's layout without asking James.** `fitBulb()` in `index.html` sizes the bulb and banner to whatever room is left. Anything added near the bulb or Apply shrinks it, and on short phones the banner overflows. The home output area (`#log`) is capped at 26vh for the same reason, which is why `/help` and the longer commands only work from the info page on.
 - **Keep the footer identical on every page.** The hint row under the prompt is identical on info, apply and resources. Home's shows only `[/info]` on purpose.

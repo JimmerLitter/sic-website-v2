@@ -12,7 +12,7 @@
   --on-accent: var(--bg);
   --lamp: var(--accent);
   --glow-on: 0;
-  --form-bg: transparent;
+  --form-filter: invert(1) hue-rotate(180deg);
 
   --soft:  color-mix(in srgb, var(--text) 84%, transparent);
   --quiet: color-mix(in srgb, var(--text) 76%, transparent);
@@ -36,8 +36,11 @@
 [data-look] .copy { font-weight: 400; }
 [data-look] .w.hot { font-weight: 700; }
 
-/* The application form gets its dark colors from Tally. Flipping light and dark here shows roughly
-   how it looks once its theme in Tally is changed to match. */
-[data-look="A"] .sheet iframe, [data-look="C"] .sheet iframe, [data-look="D"] .sheet iframe { filter: invert(1) hue-rotate(180deg); }
+/* The application form keeps its own dark colors in B. In C it goes black on white, and a blue layer
+   on top then turns the black blue and leaves the white alone. */
+:root[data-look="B"][data-mode][data-mode] { --form-filter: none; }
+:root[data-look="C"][data-mode][data-mode] { --form-filter: grayscale(1) invert(1); }
+[data-look="C"] .sheet { position: relative; isolation: isolate; background: var(--bg); }
+[data-look="C"] .sheet::after { content: ""; position: absolute; inset: 0; background: var(--text); mix-blend-mode: screen; pointer-events: none; }
 /* An orange bulb would vanish on orange. */
 [data-look="D"] .bulb img { filter: brightness(0); }
