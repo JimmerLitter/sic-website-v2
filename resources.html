@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="watch.js"></script>
+  <script src="colors.js"></script>
   <title>Resources · SIC</title>
   <meta name="description" content="Credits and perks for Startup Incubator Club founders.">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -23,17 +24,17 @@
       height: 180vmax;
       transform: translateX(-50%);
       background: radial-gradient(circle,
-        rgba(255, 214, 160, .14) 0%,
-        rgba(255, 140, 40, .08) 14%,
-        rgba(255, 95, 12, .05) 26%,
-        rgba(140, 40, 0, .03) 36%,
+        rgb(from var(--glow-core) r g b / .14) 0%,
+        rgb(from var(--glow) r g b / .08) 14%,
+        rgb(from var(--glow-far) r g b / .05) 26%,
+        rgb(from var(--glow-edge) r g b / .03) 36%,
         transparent 50%);
       pointer-events: none;
       z-index: 0;
     }
 
     .intro h1 { margin: 0; font-size: 22px; font-weight: 500; line-height: 1.3; }
-    .intro p { margin: 6px 0 0; max-width: 62ch; color: rgba(241, 236, 255, .66); }
+    .intro p { margin: 6px 0 0; max-width: 62ch; color: var(--soft); }
 
     /* One card per partner. The ASCII box around each comes from term.js (data-frame). */
     .perks {
@@ -47,20 +48,20 @@
     }
     .card { display: flex; flex-direction: column; padding: 1.9em 2.6ch; }
     .card > .frame { transition: color 150ms ease; }
-    .card:hover > .frame { color: var(--orange); }
+    .card:hover > .frame { color: var(--accent); }
     .card h2 { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.4; }
     .card p { margin: 0; }
-    .card .use { font-size: 12px; color: rgba(241, 236, 255, .6); }
+    .card .use { font-size: 12px; color: var(--quiet); }
     .card .offer { margin-top: 14px; font-size: 13px; line-height: 1.5; }
     .card .offer strong {
       display: block;
       font-size: 23px;
       font-weight: 500;
       line-height: 1.3;
-      color: var(--orange);
-      text-shadow: 0 0 6px rgba(255, 140, 40, .45), 0 0 18px rgba(255, 100, 15, .25);
+      color: var(--accent);
+      text-shadow: var(--halo);
     }
-    .card .fine { margin-top: 10px; font-size: 12px; line-height: 1.55; color: rgba(241, 236, 255, .6); }
+    .card .fine { margin-top: 10px; font-size: 12px; line-height: 1.55; color: var(--quiet); }
     @keyframes lightUp {
       from { opacity: 0; transform: translateY(8px); }
       to   { opacity: 1; transform: none; }
@@ -78,7 +79,7 @@
     <div class="bar has-bulb">
       <span class="left"><a class="btn bulb" href="index.html" aria-label="Home"><img src="bulb.svg" alt="" width="24" height="28"></a><span class="dots" aria-hidden="true">o o o</span></span>
       <span class="title" aria-hidden="true">sic -- ~/pilot-2027 -- resources</span>
-      <span></span>
+      <span class="mode"></span>
       <span data-rule></span>
     </div>
 

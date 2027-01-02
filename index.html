@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="watch.js"></script>
+  <script src="colors.js"></script>
   <title>SIC</title>
   <meta name="description" content="Startup Incubator Club.">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -38,10 +39,10 @@
       transform: translate(-50%, -50%) scale(calc(.35 + .65 * var(--b, 0)));
       opacity: var(--b, 0);
       background: radial-gradient(circle,
-        rgba(255, 214, 160, .34) 0%,
-        rgba(255, 140, 40, .16) 6%,
-        rgba(255, 95, 12, .10) 18%,
-        rgba(140, 40, 0, .05) 30%,
+        rgb(from var(--glow-core) r g b / .34) 0%,
+        rgb(from var(--glow) r g b / .16) 6%,
+        rgb(from var(--glow-far) r g b / .10) 18%,
+        rgb(from var(--glow-edge) r g b / .05) 30%,
         transparent 50%);
       pointer-events: none;
       z-index: 0;
@@ -61,6 +62,21 @@
     }
     .ascii pre { margin: 0; font: inherit; white-space: pre; }
     .ascii pre + pre { position: absolute; inset: 0; }
+    /* --b is how lit the bulb is, 0 to 1. The script sets it. */
+    #metal { color: color-mix(in srgb, var(--text) calc(30% + 22% * var(--b, 0)), transparent); }
+    #glass {
+      color: color-mix(in srgb, var(--glass-lit) calc(100% * var(--b, 0)), var(--unlit));
+      text-shadow:
+        0 0 4px rgb(from var(--glow) r g b / calc(.7 * var(--b, 0) * var(--glow-on))),
+        0 0 12px rgb(from var(--glow-far) r g b / calc(.4 * var(--b, 0) * var(--glow-on)));
+    }
+    #wire {
+      color: color-mix(in srgb, var(--wire-lit) calc(100% * var(--b, 0)), var(--unlit));
+      text-shadow:
+        0 0 3px rgb(from var(--glow-core) r g b / calc(var(--b, 0) * var(--glow-on))),
+        0 0 10px rgb(from var(--glow) r g b / calc(.8 * var(--b, 0) * var(--glow-on))),
+        0 0 22px rgb(from var(--glow-far) r g b / calc(.5 * var(--b, 0) * var(--glow-on)));
+    }
 
     /* What the light reveals. */
     .reveal {
@@ -81,22 +97,22 @@
 
     /* The /goal line as an ASCII banner: letters, their drop shadow, a block cursor. */
     .goal { max-width: 100%; }
-    .banner { margin: 0; white-space: pre; text-align: left; font-size: var(--tcell, 9px); color: rgba(241, 236, 255, .72); }
-    .banner .c { color: var(--lavender); }              /* "/GOAL" */
-    .banner .s { color: rgba(241, 236, 255, .17); }     /* shadow */
-    .banner .k { color: var(--orange); animation: blink 1.1s steps(1) infinite; }
+    .banner { margin: 0; white-space: pre; text-align: left; font-size: var(--tcell, 9px); color: var(--soft); }
+    .banner .c { color: var(--text); }              /* "/GOAL" */
+    .banner .s { color: var(--trace); }     /* shadow */
+    .banner .k { color: var(--accent); animation: blink 1.1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
-    .goal-plain { margin: 0; color: rgba(241, 236, 255, .7); }
+    .goal-plain { margin: 0; color: var(--soft); }
 
     /* Apply is an ASCII button: an orange box with the banner's drop shadow. Hovered or
        focused, the label turns inverse, like a selected item in a terminal menu. */
     .apply {
       margin-top: clamp(14px, 3vh, 28px);
       display: inline-block;
-      color: var(--orange);
+      color: var(--accent);
       font: 500 14px/1.15 var(--mono);
       text-decoration: none;
-      text-shadow: 0 0 6px rgba(255, 140, 40, .55), 0 0 16px rgba(255, 100, 15, .25);
+      text-shadow: var(--halo);
       outline: none;
     }
     .apply pre {
@@ -107,16 +123,16 @@
       font-variant-ligatures: none; /* "->" stays two characters */
       font-feature-settings: "liga" 0, "calt" 0;
     }
-    .apply .s { color: rgba(241, 236, 255, .17); text-shadow: none; }
+    .apply .s { color: var(--trace); text-shadow: none; }
     .apply .label { transition: background 120ms ease, color 120ms ease; }
     .apply:hover .label, .apply:focus-visible .label {
-      background: var(--orange);
-      color: var(--charcoal);
+      background: var(--accent);
+      color: var(--on-accent);
       text-shadow: none;
     }
 
     /* Under Apply: one line on what we do. */
-    .tagline { margin: 4px 0 0; font: 400 12px/1.4 var(--mono); color: rgba(241, 236, 255, .55); }
+    .tagline { margin: 4px 0 0; font: 400 12px/1.4 var(--mono); color: var(--quiet); }
 
     /* The prompt and its links span the column, the same as on every other page. */
     .home #log, .home .prompt, .home .hint { align-self: stretch; }
@@ -139,10 +155,10 @@
   <div class="light" id="light" aria-hidden="true"></div>
 
   <div class="term">
-    <div class="bar" aria-hidden="true">
-      <span class="dots">o o o</span>
-      <span class="title">sic -- ~ -- home</span>
-      <span></span>
+    <div class="bar">
+      <span class="dots" aria-hidden="true">o o o</span>
+      <span class="title" aria-hidden="true">sic -- ~ -- home</span>
+      <span class="mode"></span>
       <span data-rule></span>
     </div>
 
@@ -553,18 +569,7 @@
 
     function setLight(v) {
       b = v;
-      root.style.setProperty("--b", v);
-      const lerp = (p, q) => Math.round(p + (q - p) * v);
-      // Glass: pale grey when off, neon orange when lit.
-      layers.glass.style.color = `rgba(${lerp(190, 255)}, ${lerp(185, 170)}, ${lerp(205, 80)}, ${0.42 + 0.58 * v})`;
-      layers.glass.style.textShadow = v < 0.02 ? "none" :
-        `0 0 4px rgba(255, 140, 40, ${(0.7 * v).toFixed(3)}), 0 0 12px rgba(255, 100, 15, ${(0.4 * v).toFixed(3)})`;
-      // Filament: dull wire when off, white-hot orange when lit.
-      layers.wire.style.color = `rgba(${lerp(150, 255)}, ${lerp(130, 226)}, ${lerp(120, 170)}, ${0.55 + 0.45 * v})`;
-      layers.wire.style.textShadow = v < 0.02 ? "none" :
-        `0 0 3px rgba(255, 200, 120, ${v.toFixed(3)}), 0 0 10px rgba(255, 130, 30, ${(0.8 * v).toFixed(3)}), 0 0 22px rgba(255, 90, 10, ${(0.5 * v).toFixed(3)})`;
-      // Metal and cord: dim, a little brighter in the bulb's light.
-      layers.metal.style.color = `rgba(241, 236, 255, ${(0.3 + 0.22 * v).toFixed(3)})`;
+      root.style.setProperty("--b", v); // the bulb's colors follow it, in the styles above
     }
 
     // ---- turning on ----

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="watch.js"></script>
+  <script src="colors.js"></script>
   <title>Info · SIC</title>
   <meta name="description" content="What the Startup Incubator Club program is.">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -48,7 +49,7 @@
     }
     .reply .dot { flex: none; color: var(--faint); }
     .reply.streaming .dot { animation: pulse 1s ease-in-out infinite; }
-    .reply.done .dot { color: var(--orange); }
+    .reply.done .dot { color: var(--accent); }
     @keyframes pulse { 50% { opacity: .25; } }
 
     .copy {
@@ -74,8 +75,9 @@
       mask-composite: intersect;
       background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='7' height='12.124'><path d='M0 0L3.5 2.021L7 0M3.5 2.021V6.062M0 8.083L3.5 6.062L7 8.083V12.124M0 8.083V12.124' fill='none' stroke='%23000' stroke-opacity='.3' stroke-width='.6'/></svg>");
     }
+    [data-mode="light"] .copy::after { display: none; } /* on a pale page the mesh would show everywhere */
     /* Each word is a tube; the script sets its color and glow from how lit it is. */
-    .w { color: rgb(58, 47, 42); }
+    .w { color: var(--tube-0); }
     .w.hot { font-weight: 400; } /* a thicker cathode */
     .copy [data-max], .copy [data-hot] { white-space: nowrap; } /* "I think" / "I know." never split */
 
@@ -83,7 +85,7 @@
     #log { gap: 22px; }
     #log .copy { white-space: pre-wrap; overflow-wrap: break-word; } /* keeps /help's columns */
     #log .copy > * + * { margin-top: .5em; }
-    #log .copy a { color: inherit; text-decoration-color: rgba(255, 140, 40, .55); text-underline-offset: 4px; }
+    #log .copy a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); text-underline-offset: 4px; }
 
     .prompt { margin-top: 6px; }
 
@@ -99,7 +101,7 @@
     <div class="bar has-bulb">
       <span class="left"><a class="btn bulb" href="index.html" aria-label="Home"><img src="bulb.svg" alt="" width="24" height="28"></a><span class="dots" aria-hidden="true">o o o</span></span>
       <span class="title" aria-hidden="true">sic -- ~/pilot-2027 -- info</span>
-      <span></span>
+      <span class="mode"></span>
       <span data-rule></span>
     </div>
 
@@ -154,7 +156,6 @@
     const HEAT_MS = 60;   // how fast a filament heats up...
     const COOL_MS = 140;  // ...and cools down
     const HOT_MAX = 1.15; // "I know." runs hotter than any other bulb
-    const BG = [11, 10, 15]; // the terminal background (--term), before any light
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = document.getElementById("light");
@@ -198,15 +199,20 @@
       for (let k = anims.length - 1; k >= 0; k--) if (list.includes(anims[k].w)) anims.splice(k, 1);
     }
 
-    // Nixie glow by power: dull unlit wire, a dim red-orange strike, then neon orange.
-    const HEAT = [
-      [0.00, [58, 47, 42]],
-      [0.35, [140, 45, 10]],
-      [0.70, [240, 110, 30]],
-      [0.90, [255, 160, 64]],
-      [1.00, [255, 182, 92]],
-      [HOT_MAX, [255, 222, 160]], // the hottest tube burns toward yellow-white: only "I know."
-    ];
+    // Nixie glow by power: dull unlit wire, a dim red-orange strike, then neon orange. "I know." alone
+    // reaches the last, hottest step. The colors come from the list at the top of term.css, as numbers.
+    let bg, glowOn, core, glow, deep;
+    const HEAT = [[0.00], [0.35], [0.70], [0.90], [1.00], [HOT_MAX]];
+    function readColors() {
+      const { rgb } = SICColors;
+      HEAT.forEach((step, i) => { step[1] = rgb(`--tube-${i}`); });
+      bg = rgb("--bg");
+      core = rgb("--glow-core").map(Math.round);
+      glow = rgb("--glow").map(Math.round);
+      deep = rgb("--glow-far").map(Math.round);
+      glowOn = +getComputedStyle(document.documentElement).getPropertyValue("--glow-on");
+    }
+    readColors();
     function heatColor(t) {
       t = Math.max(0, Math.min(HOT_MAX, t));
       for (let i = 1; i < HEAT.length; i++) {
@@ -223,21 +229,14 @@
     function paint(w) {
       const [r, g, b] = heatColor(w.temp);
       w.el.style.color = `rgb(${r}, ${g}, ${b})`;
-      const a = Math.pow(w.temp, 1.6);
-      const al = (x) => Math.min(1, x).toFixed(3);
+      const a = Math.pow(w.temp, 1.6) * glowOn;
       if (a < 0.01) { w.el.style.textShadow = "none"; return; }
       // Neon glow: a hot core on the stroke, then orange that deepens as it spreads.
-      w.el.style.textShadow = w.hot
-        ? `0 0 1px rgba(255, 236, 190, ${al(0.95 * a)}),` +
-          ` 0 0 3px rgba(255, 170, 70, ${al(0.9 * a)}),` +
-          ` 0 0 8px rgba(255, 125, 30, ${al(0.65 * a)}),` +
-          ` 0 0 18px rgba(255, 100, 15, ${al(0.4 * a)}),` +
-          ` 0 0 40px rgba(255, 85, 5, ${al(0.22 * a)})`
-        : `0 0 1px rgba(255, 200, 130, ${al(0.7 * a)}),` +
-          ` 0 0 3px rgba(255, 140, 40, ${al(0.7 * a)}),` +
-          ` 0 0 8px rgba(255, 110, 20, ${al(0.42 * a)}),` +
-          ` 0 0 18px rgba(255, 90, 10, ${al(0.22 * a)}),` +
-          ` 0 0 36px rgba(255, 80, 0, ${al(0.1 * a)})`;
+      const layer = (px, c, x) => `0 0 ${px}px rgba(${c}, ${Math.min(1, x * a).toFixed(3)})`;
+      w.el.style.textShadow = (w.hot
+        ? [layer(1, core, 0.95), layer(3, glow, 0.9), layer(8, glow, 0.65), layer(18, deep, 0.4), layer(40, deep, 0.22)]
+        : [layer(1, core, 0.7), layer(3, glow, 0.7), layer(8, deep, 0.42), layer(18, deep, 0.22), layer(36, deep, 0.1)]
+      ).join(", ");
     }
 
     // ---- light map: a warm pool right around each word, a dim spill farther out ----
@@ -271,6 +270,7 @@
 
     function draw() {
       const data = img.data;
+      const pale = bg[0] + bg[1] + bg[2] > 384;
       // A filament's light output climbs much faster than its temperature.
       const lights = [];
       for (const w of words) {
@@ -293,10 +293,10 @@
           }
           // A little noise so the faint gradient doesn't band into rings.
           const n = Math.random() - 0.5;
-          // Neon orange light on the glass and the screen behind it.
-          data[p++] = BG[0] + roll(near * 26 + far * 0.75, 150) + n;
-          data[p++] = BG[1] + roll(near * 11 + far * 0.28, 62) + n;
-          data[p++] = BG[2] + roll(near * 3 + far * 0.12, 18) + n;
+          // The words' light on the glass and the screen behind it. A dark page adds the light on
+          // top; a pale one can't get any brighter, so it's tinted toward the light instead.
+          const lit = roll(near * 0.102 + far * 0.0028, 0.58);
+          for (let c = 0; c < 3; c++) data[p++] = bg[c] + (pale ? (deep[c] - bg[c]) * lit * 0.3 : deep[c] * lit) + n;
           data[p++] = 255;
         }
       }
@@ -364,6 +364,9 @@
         idleStutter();
       }, 2500 + Math.random() * 4500);
     }
+
+    // Light or dark switched, or a color tried: read the list again and repaint every word.
+    SICColors.onChange(() => { readColors(); words.forEach(paint); draw(); });
 
     let pending = false;
     function redrawSoon() {

@@ -1,27 +1,106 @@
 /* The terminal look every page shares: colors, title bar, prompt, output lines, footer. */
-:root {
-  --mid-purple: #6A39D7;
-  --lavender: #F1ECFF;
-  --yellow: #FCCC3C;
-  --orange: #FF9A3C;                   /* the neon orange of the bulb and the info text */
-  --charcoal: #1E1B2E;
-  --term: #0b0a0f;                     /* the terminal's background */
-  --dim: rgba(241, 236, 255, .46);     /* terminal UI text */
-  --faint: rgba(241, 236, 255, .24);
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+/* ================================ COLORS ================================
+   Every color on the site comes from this list. Each mode has three main colors; change one
+   and everything that uses it follows, on every page. Keep them as #RRGGBB.
+   To try colors without editing anything, open any page with ?colors on the end of its address. */
+:root {                                   /* DARK, what everyone gets first */
+  --bg:     #0B0A0F;
+  --text:   #F1ECFF;
+  --accent: #FF9A3C;                      /* the bulb, its glow, Apply, dollar amounts */
+
+  --on-accent: #1E1B2E;                   /* writing on top of the accent */
+  --lamp: var(--accent);                  /* the color of the bulb's light */
+  --glow-on: 1;                           /* letters glow: 1 yes, 0 no */
+  --form-bg: transparent;                 /* behind the application form */
+
+  /* Quieter shades of --text, from strongest to faintest. */
+  --soft:  color-mix(in srgb, var(--text) 70%, transparent);
+  --quiet: color-mix(in srgb, var(--text) 59%, transparent);
+  --dim:   color-mix(in srgb, var(--text) 46%, transparent);
+  --line:  color-mix(in srgb, var(--text) 28%, transparent);  /* ASCII boxes */
+  --faint: color-mix(in srgb, var(--text) 24%, transparent);
+  --trace: color-mix(in srgb, var(--text) 15%, transparent);  /* dashed rules, drop shadows */
+
+  /* The home page's bulb. */
+  --unlit:     color-mix(in srgb, var(--text) 33%, transparent);
+  --glass-lit: oklch(from var(--accent) calc(l + .029) calc(c * .907) calc(h + 5.3));
+  --wire-lit:  oklch(from var(--accent) calc(l + .148) calc(c * .493) calc(h + 24.3));
+
+  /* The info page's words, from unlit to the hottest ("I know."). */
+  --tube-0: oklch(from var(--accent) calc(l - .46)  calc(c * .116) calc(h - 13.4));
+  --tube-1: oklch(from var(--accent) calc(l - .34)  calc(c * .853) calc(h - 21.4));
+  --tube-2: oklch(from var(--accent) calc(l - .091) calc(c * 1.135) calc(h - 12.9));
+  --tube-3: oklch(from var(--accent) calc(l + .011) calc(c * .976) calc(h + 2.7));
+  --tube-4: oklch(from var(--accent) calc(l + .052) calc(c * .853) calc(h + 10.4));
+  --tube-5: oklch(from var(--accent) calc(l + .138) calc(c * .546) calc(h + 23.6));
 }
+:root[data-mode="light"] {                /* LIGHT, when someone presses [light] */
+  --bg:     #F8F6FF;
+  --text:   #1E1B2E;
+  --accent: #A64B00;                      /* darker than the bulb, so it reads on a pale page */
+
+  --on-accent: var(--bg);
+  --lamp: oklch(from var(--accent) .87 calc(c * 1.1) calc(h + 32)); /* paler and yellower: orange light turns pink here */
+  --glow-on: 0;
+  color-scheme: light;                    /* pale scrollbars */
+  --form-bg: #0B0A0F;                     /* the form's own colors (set in Tally) need a dark page */
+
+  --soft:  color-mix(in srgb, var(--text) 84%, transparent);
+  --quiet: color-mix(in srgb, var(--text) 76%, transparent);
+  --dim:   color-mix(in srgb, var(--text) 70%, transparent);
+  --line:  color-mix(in srgb, var(--text) 42%, transparent);
+  --faint: color-mix(in srgb, var(--text) 52%, transparent);
+  --trace: color-mix(in srgb, var(--text) 20%, transparent);
+
+  --unlit:     color-mix(in srgb, var(--text) 40%, transparent);
+  --glass-lit: oklch(from var(--accent) calc(l + .14) calc(c * 1.25) calc(h + 3));
+  --wire-lit:  oklch(from var(--accent) calc(l - .1) c calc(h - 8));
+
+  --tube-0: color-mix(in srgb, var(--text) 18%, var(--bg));
+  --tube-1: color-mix(in srgb, var(--accent) 45%, var(--bg));
+  --tube-2: color-mix(in srgb, var(--accent) 88%, var(--bg));
+  --tube-3: var(--accent);
+  --tube-4: var(--accent);
+  --tube-5: var(--text);
+}
+:root {                                   /* both modes: the bulb's light, as it spreads */
+  --glow-core: oklch(from var(--lamp) calc(l + .123) calc(c * .523) calc(h + 14.8));
+  --glow:      oklch(from var(--lamp) calc(l - .024) calc(c * 1.085) calc(h - 4));
+  --glow-far:  oklch(from var(--lamp) calc(l - .082) calc(c * 1.287) calc(h - 17.2));
+  --glow-edge: oklch(from var(--lamp) calc(l - .347) calc(c * .89) calc(h - 21.5));
+  --halo: 0 0 6px rgb(from var(--glow) r g b / calc(.55 * var(--glow-on))),
+          0 0 16px rgb(from var(--glow-far) r g b / calc(.25 * var(--glow-on)));
+
+  /* Old names, for pages that still use them (the job board draft). Use the names above. */
+  --lavender: var(--text);
+  --orange: var(--accent);
+  --yellow: #FCCC3C;
+  --term: var(--bg);
+}
+@supports not (color: oklch(from red l c h)) {
+  :root {                                 /* browsers from before mid-2024 can't work colors out: fixed oranges */
+    --glass-lit: #FFAA50; --wire-lit: #FFE2AA;
+    --tube-0: #3A2F2A; --tube-1: #8C2D0A; --tube-2: #F06E1E; --tube-3: #FFA040; --tube-4: #FFB65C; --tube-5: #FFDEA0;
+    --glow-core: #FFD6A0; --glow: #FF8C28; --glow-far: #FF640F; --glow-edge: #8C2800;
+    --halo: none;
+  }
+}
+/* ============================== END OF COLORS ============================== */
+
+:root { --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
-html { background: var(--term); }
+html { background: var(--bg); }
 
 body {
   min-height: 100svh;
   display: grid;
   grid-template-rows: 1fr auto;
-  background: var(--term);
-  color: var(--lavender);
+  background: var(--bg);
+  color: var(--text);
   font: 14px/1.6 var(--mono);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -57,26 +136,31 @@ body.fit .term { overflow: hidden; }
   position: relative;
   z-index: 3;
   display: grid;
-  grid-template-columns: 5ch 1fr 5ch;
+  grid-template-columns: 80px 1fr 80px; /* equal sides keep the title centred */
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
   font-size: 12px;
   color: var(--faint);
 }
-.dots { white-space: pre; color: rgba(241, 236, 255, .2); }
+.dots { white-space: pre; color: var(--faint); }
 .bar .title { text-align: center; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
 
 /* The light bulb in the corner, back to home. Every page but home has it. */
-.bar.has-bulb { grid-template-columns: 80px 1fr 80px; } /* equal sides keep the title centred */
 .bar .left { display: flex; align-items: center; gap: 10px; }
 /* The padding makes it easy to tap; the margin cancels it, so the bar stays as tall as home's. */
 .bulb { flex: none; padding: 10px; margin: -15px -10px; line-height: 0; }
 .bulb img { display: block; transition: filter 150ms ease; }
 .bulb:hover img, .bulb:focus-visible img {
-  filter: brightness(1.15) drop-shadow(0 0 4px rgba(255, 140, 40, .9)) drop-shadow(0 0 12px rgba(255, 100, 15, .6));
+  filter: brightness(1.15) drop-shadow(0 0 4px rgb(from var(--glow) r g b / .9)) drop-shadow(0 0 12px rgb(from var(--glow-far) r g b / .6));
 }
-@media (max-width: 480px) { .bar.has-bulb { grid-template-columns: auto 1fr; } .bar.has-bulb > span:empty:not([data-rule]) { display: none; } }
+/* [light] / [dark], on the right. colors.js puts the button in. */
+.mode { text-align: right; }
+.mode .btn { padding: 10px 0; margin: -10px 0; color: var(--dim); }
+@media (max-width: 480px) {
+  .bar.has-bulb { grid-template-columns: auto 1fr auto; }
+  .bar.has-bulb .dots { display: none; } /* room for the title */
+}
 
 /* ---- ASCII drawing (term.js draws these to size) ---- */
 [data-frame] { position: relative; }
@@ -90,9 +174,9 @@ body.fit .term { overflow: hidden; }
   white-space: pre;
   pointer-events: none;
   user-select: none;
-  color: rgba(241, 236, 255, .28);
+  color: var(--line);
 }
-.frame-shadow { color: rgba(241, 236, 255, .12); text-shadow: none; }
+.frame-shadow { color: var(--trace); text-shadow: none; }
 [data-rule] {
   position: absolute;
   left: 0;
@@ -101,7 +185,7 @@ body.fit .term { overflow: hidden; }
   white-space: pre;
   font-size: 12px;
   line-height: 1;
-  color: rgba(241, 236, 255, .14);
+  color: var(--trace);
   pointer-events: none;
   user-select: none;
 }
@@ -117,7 +201,7 @@ footer > [data-rule] { top: -.5em; }
 }
 button.btn { padding: 0; background: none; border: 0; font: inherit; cursor: pointer; }
 .btn .in { transition: background 120ms ease, color 120ms ease; }
-.btn:hover .in, .btn:focus-visible .in { background: var(--lavender); color: var(--term); }
+.btn:hover .in, .btn:focus-visible .in { background: var(--text); color: var(--bg); }
 
 .screen {
   position: relative;
@@ -137,7 +221,7 @@ button.btn { padding: 0; background: none; border: 0; font: inherit; cursor: poi
 .turn .ps { color: var(--faint); }
 .sys { color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 1.6em; }
 .sys > * + * { margin-top: 6px; } /* paragraphs within one reply */
-.sys a { color: var(--orange); text-underline-offset: 3px; } /* the /talent job board link */
+.sys a { color: var(--accent); text-underline-offset: 3px; } /* the /talent job board link */
 .rows { display: grid; grid-template-columns: max-content 1fr; column-gap: 2ch; } /* label | text */
 #log { display: flex; flex-direction: column; gap: 6px; }
 #log:empty { display: none; }
@@ -153,7 +237,7 @@ button.btn { padding: 0; background: none; border: 0; font: inherit; cursor: poi
   line-height: 1.2;
 }
 .prompt > .frame { transition: color 150ms ease; }
-.prompt:focus-within > .frame { color: var(--orange); }
+.prompt:focus-within > .frame { color: var(--accent); }
 .prompt .ps { color: var(--dim); }
 .prompt input {
   flex: 1;
@@ -162,10 +246,10 @@ button.btn { padding: 0; background: none; border: 0; font: inherit; cursor: poi
   background: transparent;
   border: 0;
   outline: none;
-  color: var(--lavender);
+  color: var(--text);
   font: inherit;
   line-height: 1.2;
-  caret-color: var(--orange);
+  caret-color: var(--accent);
   caret-shape: block;
 }
 @media (pointer: coarse) { .prompt { font-size: 16px; } } /* no zoom-on-focus on phones */
@@ -183,6 +267,6 @@ footer {
   gap: 8px 16px;
   padding: 18px clamp(20px, 6vw, 96px);
   font-size: 12px;
-  color: rgba(241, 236, 255, .45);
+  color: var(--dim);
 }
 .links { display: flex; flex-wrap: wrap; gap: 4px 1ch; } /* wraps on narrow phones instead of overflowing */

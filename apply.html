@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="watch.js"></script>
+  <script src="colors.js"></script>
   <title>Apply · SIC</title>
   <meta name="description" content="Apply to the Startup Incubator Club founder pilot.">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -24,35 +25,36 @@
       height: 180vmax;
       transform: translateX(-50%);
       background: radial-gradient(circle,
-        rgba(255, 214, 160, .14) 0%,
-        rgba(255, 140, 40, .08) 14%,
-        rgba(255, 95, 12, .05) 26%,
-        rgba(140, 40, 0, .03) 36%,
+        rgb(from var(--glow-core) r g b / .14) 0%,
+        rgb(from var(--glow) r g b / .08) 14%,
+        rgb(from var(--glow-far) r g b / .05) 26%,
+        rgb(from var(--glow-edge) r g b / .03) 36%,
         transparent 50%);
       pointer-events: none;
       z-index: 0;
     }
 
-    /* The form sits straight on the terminal, inside an orange ASCII frame. Its dark
-       colours and mono font are set in Tally (Customize > Custom theme), so the two match. */
+    /* The form sits straight on the terminal, inside an orange ASCII frame. Its own
+       colours and mono font are set in Tally (Customize > Custom theme) and need a dark page, so
+       --form-bg puts a dark panel behind it in light mode. */
     .sheet-box {
       width: 100%;
       padding: 1.2em 2ch;
       animation: lightUp .9s ease-out both;
     }
     .sheet-box > .frame:not(.frame-shadow) {
-      color: var(--orange);
-      text-shadow: 0 0 6px rgba(255, 140, 40, .55), 0 0 16px rgba(255, 100, 15, .25);
+      color: var(--accent);
+      text-shadow: var(--halo);
     }
-    .sheet { padding: clamp(16px, 4vw, 40px) clamp(8px, 3vw, 32px); }
+    .sheet { background: var(--form-bg); padding: clamp(16px, 4vw, 40px) clamp(8px, 3vw, 32px); }
     @keyframes lightUp {
       from { opacity: 0; transform: translateY(8px); }
       to   { opacity: 1; transform: none; }
     }
     .sheet iframe { display: block; width: 100%; border: 0; }
 
-    .fallback { margin: 0; font-size: 14px; color: var(--lavender); }
-    .fallback a { color: var(--orange); }
+    .fallback { margin: 0; font-size: 14px; color: var(--text); }
+    .fallback a { color: var(--accent); }
 
     @media (prefers-reduced-motion: reduce) {
       .sheet-box { animation: none; }
@@ -66,7 +68,7 @@
     <div class="bar has-bulb">
       <span class="left"><a class="btn bulb" href="index.html" aria-label="Home"><img src="bulb.svg" alt="" width="24" height="28"></a><span class="dots" aria-hidden="true">o o o</span></span>
       <span class="title" aria-hidden="true">sic -- ~/pilot-2027 -- apply</span>
-      <span></span>
+      <span class="mode"></span>
       <span data-rule></span>
     </div>
 
