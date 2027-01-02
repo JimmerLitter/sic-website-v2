@@ -11,7 +11,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="term.css">
   <script src="lamp.js" defer></script>
   <style>
@@ -56,7 +56,7 @@
       position: relative;
       max-width: 37em;
       margin: 0;
-      font-weight: 300; /* thin strokes, like the wire cathodes in a nixie tube */
+      font-weight: 400;
       letter-spacing: .02em;
     }
     /* The fine wire mesh in front of a nixie tube's digits: only shows over lit strokes. */
@@ -75,10 +75,9 @@
       mask-composite: intersect;
       background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='7' height='12.124'><path d='M0 0L3.5 2.021L7 0M3.5 2.021V6.062M0 8.083L3.5 6.062L7 8.083V12.124M0 8.083V12.124' fill='none' stroke='%23000' stroke-opacity='.3' stroke-width='.6'/></svg>");
     }
-    [data-mode="light"] .copy::after { display: none; } /* on a pale page the mesh would show everywhere */
     /* Each word is a tube; the script sets its color and glow from how lit it is. */
     .w { color: var(--tube-0); }
-    .w.hot { font-weight: 400; } /* a thicker cathode */
+    .w.hot { font-weight: 700; }
     .copy [data-max], .copy [data-hot] { white-space: nowrap; } /* "I think" / "I know." never split */
 
     /* Command replies are tubes too, laid out like the /info reply. */
@@ -199,8 +198,7 @@
       for (let k = anims.length - 1; k >= 0; k--) if (list.includes(anims[k].w)) anims.splice(k, 1);
     }
 
-    // Nixie glow by power: dull unlit wire, a dim red-orange strike, then neon orange. "I know." alone
-    // reaches the last, hottest step. The colors come from the list at the top of term.css, as numbers.
+    // Each word's color by power, from unlit to fully lit. "I know." alone reaches the last, hottest step. The colors come from the list at the top of term.css, as numbers.
     let bg, glowOn, core, glow, deep;
     const HEAT = [[0.00], [0.35], [0.70], [0.90], [1.00], [HOT_MAX]];
     function readColors() {
@@ -269,6 +267,7 @@
     const roll = (raw, cap) => cap * (1 - Math.exp(-raw / cap));
 
     function draw() {
+      if (!glowOn) return; // the canvas is hidden
       const data = img.data;
       const pale = bg[0] + bg[1] + bg[2] > 384;
       // A filament's light output climbs much faster than its temperature.
